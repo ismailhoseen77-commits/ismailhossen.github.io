@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>Mihadx.pro.bd — Admin Control Center</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="EFootball_logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -112,13 +115,13 @@
                             <p class="text-[10px] text-slate-400">Control Panel v3.0</p>
                         </div>
                     </div>
-                    <button onclick="toggleSidebarDrawer(false)" class="md:hidden text-slate-400 hover:text-white">
+                    <button type="button" aria-label="Close admin menu" onclick="toggleSidebarDrawer(false)" class="md:hidden text-slate-300 hover:text-white min-w-[44px] min-h-[44px]">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
 
                 <div class="p-4 bg-slate-800/50 m-3 rounded-2xl border border-slate-700/50 flex items-center gap-3">
-                    <img id="adminAvatar" src="https://via.placeholder.com/40" class="w-9 h-9 rounded-full object-cover border border-purple-500">
+                    <img id="adminAvatar" src="EFootball_logo.png" alt="Admin profile" onerror="this.src='EFootball_logo.png'" class="w-9 h-9 rounded-full object-cover border border-purple-500">
                     <div class="overflow-hidden">
                         <p id="adminName" class="text-xs font-bold text-white truncate">Admin</p>
                         <p id="adminEmail" class="text-[10px] text-purple-300 truncate font-mono">---</p>
@@ -175,7 +178,7 @@
         <!-- MAIN CONTENT AREA -->
         <div class="flex-1 flex flex-col h-screen overflow-hidden">
             <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between md:hidden">
-                <button onclick="toggleSidebarDrawer(true)" class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl">
+                <button type="button" aria-label="Open admin menu" onclick="toggleSidebarDrawer(true)" class="p-2 min-w-[44px] min-h-[44px] text-slate-600 hover:bg-slate-100 rounded-xl">
                     <i class="fa-solid fa-bars text-xl"></i>
                 </button>
                 <h1 class="text-base font-black text-slate-900">Admin Control Center</h1>
@@ -393,11 +396,11 @@
                         <div class="space-y-3 pt-2">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">bKash Number</label>
-                                <input type="text" id="bkashInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs outline-none" placeholder="০১৭XXXXXXXX">
+                                <input type="text" id="bkashInput" autocomplete="off" inputmode="tel" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs outline-none" placeholder="০১৭XXXXXXXX">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nagad Number</label>
-                                <input type="text" id="nagadInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs outline-none" placeholder="০১৭XXXXXXXX">
+                                <input type="text" id="nagadInput" autocomplete="off" inputmode="tel" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs outline-none" placeholder="০১৭XXXXXXXX">
                             </div>
                             <button id="saveSettingsBtn" type="button" class="w-full purple-gradient text-white text-xs font-bold py-2.5 rounded-xl">
                                 Save Settings
@@ -413,7 +416,7 @@
     <!-- GAME MODAL -->
     <div id="gameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative border border-purple-100">
-            <button onclick="closeModal('gameModal')" class="absolute top-4 right-4 text-slate-400 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <button type="button" aria-label="Close dialog" onclick="closeModal(\'gameModal\')" class="absolute top-3 right-3 text-slate-500 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন গেম যোগ করুন</h3>
@@ -426,12 +429,13 @@
                     <label class="text-xs font-bold text-slate-700">ইনপুট টাইপ</label>
                     <select id="gameTypeInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
                         <option value="uid">Player UID (User ID)</option>
-                        <option value="account">In-Game Account (Email & Password)</option>
+                        <option value="account">In-Game Account (Email/Username only — never password)</option>
                     </select>
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-700">গেম লোগো (ImgBB Upload)</label>
-                    <input type="file" id="gameLogoFileInput" required accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-brand-600 file:text-white">
+                    <label class="text-xs font-bold text-slate-700">গেম লোগো ছবির লিংক (Image URL)</label>
+                    <input type="url" id="gameLogoUrlInput" required placeholder="https://example.com/logo.png" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
+                    <p class="text-[10px] text-slate-500">নিরাপত্তার জন্য ব্রাউজার থেকে সরাসরি আপলোড বন্ধ। ছবি আগে বিশ্বস্ত জায়গায় রেখে তার https লিংক দিন।</p>
                 </div>
                 <button type="submit" id="saveGameBtn" class="w-full purple-gradient text-white py-3 rounded-2xl font-bold text-xs shadow-md">
                     গেম সেভ করুন
@@ -443,7 +447,7 @@
     <!-- PACKAGE MODAL -->
     <div id="packageModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative border border-purple-100">
-            <button onclick="closeModal('packageModal')" class="absolute top-4 right-4 text-slate-400 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <button type="button" aria-label="Close dialog" onclick="closeModal(\'packageModal\')" class="absolute top-3 right-3 text-slate-500 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন প্যাকেজ যোগ করুন</h3>
@@ -467,8 +471,8 @@
                     </div>
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-700">প্যাকেজ আইকন/ছবি (Upload)</label>
-                    <input type="file" id="pkgIconFileInput" accept="image/*" class="w-full text-xs text-slate-500 border border-slate-200 rounded-xl p-2 bg-slate-50">
+                    <label class="text-xs font-bold text-slate-700">প্যাকেজ আইকন/ছবির লিংক (Image URL, optional)</label>
+                    <input type="url" id="pkgIconUrlInput" placeholder="https://example.com/icon.png" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
                 </div>
                 
                 <button type="submit" id="savePkgBtn" class="w-full purple-gradient text-white py-3 rounded-2xl font-bold text-xs shadow-md">
@@ -481,17 +485,18 @@
     <!-- BANNER MODAL -->
     <div id="bannerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative border border-purple-100">
-            <button onclick="closeModal('bannerModal')" class="absolute top-4 right-4 text-slate-400 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <button type="button" aria-label="Close dialog" onclick="closeModal(\'bannerModal\')" class="absolute top-3 right-3 text-slate-500 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন ব্যানার আপলোড</h3>
+            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন ব্যানার যোগ করুন</h3>
             <form onsubmit="handleBannerFormSubmit(event)" class="space-y-4">
                 <div class="space-y-1 border border-dashed border-purple-200 bg-purple-50/50 p-3 rounded-2xl">
-                    <label class="text-xs font-bold text-purple-900 block">Select Image</label>
-                    <input type="file" id="bannerFileInput" required accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-brand-600 file:text-white">
+                    <label class="text-xs font-bold text-purple-900 block">Banner Image URL</label>
+                    <input type="url" id="bannerUrlInput" required placeholder="https://example.com/banner.png" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
+                    <p class="text-[10px] text-slate-500 mt-1">নিরাপত্তার জন্য ব্রাউজার থেকে সরাসরি আপলোড বন্ধ। ছবির https লিংক দিন।</p>
                 </div>
                 <button type="submit" id="saveBannerBtn" class="w-full purple-gradient text-white py-3 rounded-2xl font-bold text-xs shadow-md">
-                    আপলোড ও সেভ
+                    সেভ করুন
                 </button>
             </form>
         </div>
@@ -518,25 +523,29 @@
         const googleProvider = new firebase.auth.GoogleAuthProvider();
 
         const AUTHORIZED_ADMIN_EMAIL = "ismailhoseen77@gmail.com";
-        const IMGBB_API_KEY = "9f26dbee63b4f5582587d8bf80f4044b";
+        // SECURITY: No image-upload API key in browser code. Admins paste an https image URL.
+        // TODO(serverless): Restore direct upload only through a trusted server that holds the key.
 
         let currentAdminUser = null;
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+        function safeImageUrl(value) {
+            const url = String(value ?? '').trim();
+            return (/^(https?:)?\/\//i.test(url) || /^[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url)) ? url : '';
+        }
+        function cleanDisplayName(value) {
+            return String(value ?? '').replace(/Casilas/gi, 'Casillas').replace(/suarez/gi, 'Suarez').replace(/Suarez\s*&\s*Casillas/gi, 'Suarez & Casillas').replace(/\s+/g, ' ').trim();
+        }
         let activeFilterGameId = 'all';
         let globalOrdersCache = [];
         let salesChartInstance = null;
         let currentChartFilter = '7days';
-
-        // ImgBB Upload Function
-        async function uploadToImgBB(file) {
-            const formData = new FormData();
-            formData.append("image", file);
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                method: "POST",
-                body: formData
-            });
-            const data = await response.json();
-            if (data.success) return data.data.url;
-            throw new Error(data.error?.message || "ImgBB Upload Failed");
+        function validatedImageUrl(value, required) {
+            const url = safeImageUrl(value);
+            if (required && !/^https:\/\//i.test(url)) throw new Error('সঠিক https ছবির লিংক দিন।');
+            if (url && !/^https:\/\//i.test(url) && !/^[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url)) throw new Error('সঠিক ছবির লিংক দিন।');
+            return url;
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -547,11 +556,15 @@
             if (saveBtn) {
                 saveBtn.addEventListener('click', () => {
                     const maintenanceToggle = document.getElementById('maintenanceToggle');
+                    const bkash = document.getElementById('bkashInput').value.trim();
+                    const nagad = document.getElementById('nagadInput').value.trim();
+                    if (!bkash || !nagad) { alert('bKash ও Nagad নম্বর দুটোই লিখুন।'); return; }
+                    if (!confirm('পেমেন্ট নম্বর ও মেইনটেন্যান্স সেটিংস আপডেট করবেন?')) return;
                     db.collection('settings').doc('system').set({
                         isMaintenance: maintenanceToggle ? maintenanceToggle.checked : false,
-                        bkash: document.getElementById('bkashInput').value,
-                        nagad: document.getElementById('nagadInput').value
-                    }, { merge: true }).then(() => alert('সেটিংস আপডেট হয়েছে!'));
+                        bkash: bkash,
+                        nagad: nagad
+                    }, { merge: true }).then(() => alert('সেটিংস আপডেট হয়েছে!')).catch(err => alert('সেটিংস সেভ হয়নি: ' + err.message));
                 });
             }
         });
@@ -566,7 +579,7 @@
                     currentAdminUser = user;
                     document.getElementById('loginOverlay').classList.add('hidden');
                     document.getElementById('adminApp').classList.remove('hidden');
-                    document.getElementById('adminAvatar').src = user.photoURL || 'https://via.placeholder.com/40';
+                    document.getElementById('adminAvatar').src = user.photoURL || 'EFootball_logo.png';
                     document.getElementById('adminName').innerText = user.displayName || 'Admin';
                     document.getElementById('adminEmail').innerText = user.email;
                     initAdminData();
@@ -657,9 +670,17 @@
         }
 
         function toggleMaintenanceMode(checked) {
+            const toggle = document.getElementById('maintenanceToggle');
+            if (!confirm(checked ? 'মেইনটেন্যান্স মোড চালু করলে কাস্টমাররা সাইট ব্যবহার করতে পারবে না। চালু করবেন?' : 'মেইনটেন্যান্স মোড বন্ধ করবেন?')) {
+                if (toggle) toggle.checked = !checked;
+                return;
+            }
             db.collection('settings').doc('system').set({
                 isMaintenance: checked
-            }, { merge: true }).catch(err => alert("মেইনটেনেন্স পরিবর্তন সফল হয়নি: " + err.message));
+            }, { merge: true }).catch(err => {
+                if (toggle) toggle.checked = !checked;
+                alert("মেইনটেনেন্স পরিবর্তন সফল হয়নি: " + err.message);
+            });
         }
 
         // ORDER MANAGEMENT & CHART INTEGRATION
@@ -813,6 +834,53 @@
             });
         }
 
+        // Credentials are masked by default and never embedded in HTML/attributes;
+        // show/copy reads them from the in-memory admin cache on explicit click.
+        function credentialHtml(ord) {
+            const hasPass = !!ord.accountPassword;
+            const hasCode = !!ord.accountBackupCode;
+            if (!hasPass && !hasCode) return '';
+            const row = (label, field) => `
+                <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-[10px] font-bold text-slate-500">${label}:</span>
+                    <span id="cred-${field}-${escapeHtml(ord.id)}" class="text-[10px] font-mono text-slate-700">••••••••</span>
+                    <button type="button" onclick="toggleCredential('${escapeHtml(ord.id)}', '${field}', this)" class="text-[10px] font-bold text-purple-700 underline">Show</button>
+                    <button type="button" onclick="copyCredential('${escapeHtml(ord.id)}', '${field}')" class="text-[10px] font-bold text-purple-700 underline">Copy</button>
+                </div>`;
+            return `<div class="mt-1.5 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                ${hasPass ? row('Password', 'accountPassword') : ''}
+                ${hasCode ? row('Backup Code', 'accountBackupCode') : ''}
+                <button type="button" onclick="deleteOrderCredentials('${escapeHtml(ord.id)}')" class="mt-1.5 text-[10px] font-bold text-red-600 underline">Delete password/backup</button>
+            </div>`;
+        }
+
+        function toggleCredential(docId, field, btn) {
+            const ord = globalOrdersCache.find(o => o.id === docId);
+            const el = document.getElementById('cred-' + field + '-' + docId);
+            if (!ord || !el) return;
+            const showing = el.dataset.shown === '1';
+            el.textContent = showing ? '••••••••' : String(ord[field] || '');
+            el.dataset.shown = showing ? '' : '1';
+            btn.textContent = showing ? 'Show' : 'Hide';
+        }
+
+        function copyCredential(docId, field) {
+            const ord = globalOrdersCache.find(o => o.id === docId);
+            if (!ord || !ord[field]) return;
+            navigator.clipboard.writeText(String(ord[field]))
+                .then(() => alert('Copy হয়েছে।'))
+                .catch(() => alert('Copy করা যায়নি। Show চেপে manually copy করুন।'));
+        }
+
+        function deleteOrderCredentials(docId) {
+            if (!confirm('এই অর্ডারের password ও backup code মুছে ফেলবেন? ডেলিভারি শেষ হলে এটা করা উচিত।')) return;
+            db.collection('orders').doc(docId).update({
+                accountPassword: firebase.firestore.FieldValue.delete(),
+                accountBackupCode: firebase.firestore.FieldValue.delete()
+            }).then(() => alert('Password/backup মুছে ফেলা হয়েছে।'))
+              .catch(err => alert('মুছতে সমস্যা হয়েছে: ' + err.message));
+        }
+
         function renderFullOrdersTable(orders) {
             const tbody = document.getElementById('fullOrdersTbody');
             if (!orders.length) {
@@ -824,13 +892,13 @@
             orders.forEach(ord => {
                 html += `
                     <tr class="hover:bg-slate-50 border-b border-slate-100">
-                        <td class="p-3.5 font-mono font-bold text-purple-700">#${ord.orderId || ord.id}</td>
-                        <td class="p-3.5">${ord.customerName || 'N/A'}<br><span class="text-[10px] text-slate-400 font-mono">${ord.customerEmail || ''}</span></td>
-                        <td class="p-3.5"><b>${ord.packageName || 'N/A'}</b><br><span class="text-[10px] text-brand-600 font-bold">${ord.game || ''}</span></td>
-                        <td class="p-3.5 font-mono">৳${ord.price || 0}<br><span class="text-[10px] text-slate-400">TrxID: ${ord.transactionId || 'N/A'}</span></td>
-                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">${ord.status || 'Pending'}</span></td>
+                        <td class="p-3.5 font-mono font-bold text-purple-700">#${escapeHtml(ord.orderId || ord.id)}</td>
+                        <td class="p-3.5">${escapeHtml(ord.customerName || 'N/A')}<br><span class="text-[10px] text-slate-500 font-mono">${escapeHtml(ord.customerEmail || '')}</span></td>
+                        <td class="p-3.5"><b>${escapeHtml(cleanDisplayName(ord.packageName || 'N/A'))}</b><br><span class="text-[10px] text-brand-600 font-bold">${escapeHtml(cleanDisplayName(ord.game || ''))}</span><br><span class="text-[10px] text-slate-500 font-mono">${ord.playerUID ? 'UID: ' + escapeHtml(ord.playerUID) : 'Account: ' + escapeHtml(ord.accountEmail || 'N/A')}${ord.customerWhatsApp ? '<br>WhatsApp: ' + escapeHtml(ord.customerWhatsApp) : ''}</span>${credentialHtml(ord)}</td>
+                        <td class="p-3.5 font-mono">৳${escapeHtml(ord.price ?? 0)}<br><span class="text-[10px] text-slate-400">TrxID: ${escapeHtml(ord.transactionId || 'N/A')}</span></td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">${escapeHtml(ord.status || 'Pending')}</span></td>
                         <td class="p-3.5 text-center">
-                            <select onchange="updateOrderStatus('${ord.id}', this.value)" class="bg-slate-100 border border-slate-300 rounded-lg text-[10px] p-1 font-bold">
+                            <select onchange="updateOrderStatus('${escapeHtml(ord.id)}', this.value)" class="bg-slate-100 border border-slate-300 rounded-lg text-[10px] p-1 font-bold">
                                 <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
                                 <option value="Completed" ${ord.status === 'Completed' ? 'selected' : ''}>Completed</option>
                                 <option value="Cancelled" ${ord.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
@@ -843,7 +911,16 @@
         }
 
         function updateOrderStatus(docId, newStatus) {
-            db.collection('orders').doc(docId).update({ status: newStatus });
+            const ord = globalOrdersCache.find(o => o.id === docId);
+            const hasCred = !!(ord && (ord.accountPassword || ord.accountBackupCode));
+            if (newStatus === 'Cancelled' && !confirm('এই অর্ডারটি বাতিল হিসেবে চিহ্নিত করবেন?')) { renderFullOrdersTable(globalOrdersCache); return; }
+            const update = { status: newStatus };
+            if ((newStatus === 'Completed' || newStatus === 'Cancelled') && hasCred) {
+                if (!confirm('স্ট্যাটাস ' + newStatus + ' করলে এই অর্ডারের password ও backup code অটোমেটিক মুছে যাবে। ঠিক আছে?')) { renderFullOrdersTable(globalOrdersCache); return; }
+                update.accountPassword = firebase.firestore.FieldValue.delete();
+                update.accountBackupCode = firebase.firestore.FieldValue.delete();
+            }
+            db.collection('orders').doc(docId).update(update).catch(err => alert('স্ট্যাটাস আপডেট হয়নি: ' + err.message));
         }
 
         // GAME CATEGORY MANAGEMENT
@@ -856,17 +933,17 @@
 
                 snapshot.forEach(doc => {
                     const g = doc.data();
-                    selectOptions += `<option value="${doc.id}">${g.name}</option>`;
+                    selectOptions += `<option value="${escapeHtml(doc.id)}">${escapeHtml(cleanDisplayName(g.name))}</option>`;
                     html += `
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                             <div class="flex items-center gap-3">
-                                <img src="${g.logoUrl}" class="w-10 h-10 object-contain rounded-lg border border-slate-100">
+                                <img src="${escapeHtml(safeImageUrl(g.logoUrl) || 'EFootball_logo.png')}" alt="${escapeHtml(cleanDisplayName(g.name))} logo" loading="lazy" onerror="this.onerror=null;this.src='EFootball_logo.png'" class="w-10 h-10 object-contain rounded-lg border border-slate-100">
                                 <div>
-                                    <h4 class="font-bold text-xs text-slate-900">${g.name}</h4>
-                                    <span class="text-[10px] text-slate-400 uppercase">${g.type}</span>
+                                    <h4 class="font-bold text-xs text-slate-900">${escapeHtml(cleanDisplayName(g.name))}</h4>
+                                    <span class="text-[10px] text-slate-500 uppercase">${escapeHtml(g.type || '')}</span>
                                 </div>
                             </div>
-                            <button onclick="deleteGame('${doc.id}')" class="text-red-500 hover:bg-red-50 p-2 rounded-xl transition">
+                            <button type="button" aria-label="Delete game" title="Delete game" onclick="deleteGame('${escapeHtml(doc.id)}')" class="text-red-500 hover:bg-red-50 p-2 min-w-[44px] min-h-[44px] rounded-xl transition">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -885,11 +962,10 @@
             e.preventDefault();
             const btn = document.getElementById('saveGameBtn');
             btn.disabled = true;
-            btn.innerText = "আপলোড হচ্ছে...";
+            btn.innerText = "সেভ হচ্ছে...";
 
             try {
-                const file = document.getElementById('gameLogoFileInput').files[0];
-                const logoUrl = await uploadToImgBB(file);
+                const logoUrl = validatedImageUrl(document.getElementById('gameLogoUrlInput').value.trim(), true);
                 await db.collection('games').add({
                     name: document.getElementById('gameNameInput').value.trim(),
                     type: document.getElementById('gameTypeInput').value,
@@ -907,7 +983,7 @@
 
         function deleteGame(id) {
             if (confirm("আপনি কি নিশ্চিত যে এই গেমটি মুছে ফেলতে চান?")) {
-                db.collection('games').doc(id).delete();
+                db.collection('games').doc(id).delete().catch(err => alert('মুছে ফেলা যায়নি: ' + err.message));
             }
         }
 
@@ -918,7 +994,7 @@
                 let html = `<button onclick="filterPackages('all')" class="px-3 py-1.5 rounded-xl font-bold ${activeFilterGameId === 'all' ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}">All Games</button>`;
                 snapshot.forEach(doc => {
                     const g = doc.data();
-                    html += `<button onclick="filterPackages('${doc.id}')" class="px-3 py-1.5 rounded-xl font-bold ${activeFilterGameId === doc.id ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}">${g.name}</button>`;
+                    html += `<button onclick="filterPackages('${escapeHtml(doc.id)}')" class="px-3 py-1.5 rounded-xl font-bold ${activeFilterGameId === doc.id ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}">${escapeHtml(cleanDisplayName(g.name))}</button>`;
                 });
                 if (container) container.innerHTML = html;
             });
@@ -950,9 +1026,9 @@
                 packageList.forEach(p => {
                     html += `
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 relative">
-                            <h4 class="font-bold text-xs text-slate-900">${p.name}</h4>
-                            <p class="text-sm font-extrabold text-purple-700">৳${p.price}</p>
-                            <button onclick="deletePackage('${p.id}')" class="text-xs text-red-500 font-bold hover:underline">Delete</button>
+                            <h4 class="font-bold text-xs text-slate-900">${escapeHtml(cleanDisplayName(p.name))}</h4>
+                            <p class="text-sm font-extrabold text-purple-700">৳${escapeHtml(p.price ?? 0)}</p>
+                            <button type="button" aria-label="Delete package" onclick="deletePackage('${escapeHtml(p.id)}')" class="text-xs text-red-500 font-bold hover:underline">Delete</button>
                         </div>
                     `;
                 });
@@ -971,11 +1047,7 @@
             btn.innerText = "সেভ হচ্ছে...";
 
             try {
-                let imgUrl = '';
-                const fileInput = document.getElementById('pkgIconFileInput');
-                if (fileInput && fileInput.files[0]) {
-                    imgUrl = await uploadToImgBB(fileInput.files[0]);
-                }
+                const imgUrl = validatedImageUrl(document.getElementById('pkgIconUrlInput').value.trim(), false);
 
                 await db.collection('packages').add({
                     gameId: document.getElementById('pkgGameSelect').value,
@@ -997,7 +1069,7 @@
 
         function deletePackage(id) {
             if (confirm("প্যাকেজটি মুছে ফেলতে চান?")) {
-                db.collection('packages').doc(id).delete();
+                db.collection('packages').doc(id).delete().catch(err => alert('মুছে ফেলা যায়নি: ' + err.message));
             }
         }
 
@@ -1010,11 +1082,11 @@
                     const u = doc.data();
                     html += `
                         <tr class="hover:bg-slate-50 border-b border-slate-100">
-                            <td class="p-3.5 font-bold">${u.displayName || 'User'}</td>
-                            <td class="p-3.5 font-mono text-slate-500">${u.email || 'N/A'}</td>
-                            <td class="p-3.5 font-mono">${(u.uid || '').slice(-6).toUpperCase()}</td>
+                            <td class="p-3.5 font-bold">${escapeHtml(u.displayName || 'User')}</td>
+                            <td class="p-3.5 font-mono text-slate-500">${escapeHtml(u.email || 'N/A')}</td>
+                            <td class="p-3.5 font-mono">${escapeHtml((u.uid || '').slice(-6).toUpperCase())}</td>
                             <td class="p-3.5">
-                                <select onchange="updateUserBadge('${doc.id}', this.value)" class="bg-slate-100 border border-slate-300 rounded-lg p-1 font-bold">
+                                <select onchange="updateUserBadge('${escapeHtml(doc.id)}', this.value)" class="bg-slate-100 border border-slate-300 rounded-lg p-1 font-bold">
                                     <option value="Regular" ${u.badge === 'Regular' ? 'selected' : ''}>Regular</option>
                                     <option value="VIP" ${u.badge === 'VIP' ? 'selected' : ''}>VIP</option>
                                     <option value="Gold" ${u.badge === 'Gold' ? 'selected' : ''}>Gold</option>
@@ -1024,7 +1096,7 @@
                                 <span class="px-2 py-0.5 rounded-full font-bold ${u.isBanned ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'}">${u.isBanned ? 'Banned' : 'Active'}</span>
                             </td>
                             <td class="p-3.5 text-center">
-                                <button onclick="toggleUserBan('${doc.id}', ${!u.isBanned})" class="text-xs font-bold px-3 py-1 rounded-lg ${u.isBanned ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">
+                                <button onclick="toggleUserBan('${escapeHtml(doc.id)}', ${!u.isBanned})" class="text-xs font-bold px-3 py-1 rounded-lg ${u.isBanned ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">
                                     ${u.isBanned ? 'Unban' : 'Ban'}
                                 </button>
                             </td>
@@ -1040,7 +1112,8 @@
         }
 
         function toggleUserBan(uid, isBanned) {
-            db.collection('users').doc(uid).update({ isBanned: isBanned });
+            if (!confirm(isBanned ? 'এই ইউজারকে ব্যান করবেন?' : 'এই ইউজারের ব্যান তুলে দেবেন?')) return;
+            db.collection('users').doc(uid).update({ isBanned: isBanned }).catch(err => alert('ইউজার আপডেট হয়নি: ' + err.message));
         }
 
         // BANNERS MANAGEMENT
@@ -1052,8 +1125,8 @@
                     const b = doc.data();
                     html += `
                         <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                            <img src="${b.imageUrl}" class="w-full h-28 object-cover rounded-xl">
-                            <button onclick="deleteBanner('${doc.id}')" class="w-full bg-red-50 text-red-600 text-xs font-bold py-1.5 rounded-xl hover:bg-red-100">Delete Banner</button>
+                            <img src="${escapeHtml(safeImageUrl(b.imageUrl) || 'EFootball_logo.png')}" alt="Homepage banner" loading="lazy" onerror="this.onerror=null;this.src='EFootball_logo.png'" class="w-full h-28 object-cover rounded-xl">
+                            <button type="button" aria-label="Delete banner" onclick="deleteBanner('${escapeHtml(doc.id)}')" class="w-full bg-red-50 text-red-600 text-xs font-bold py-1.5 rounded-xl hover:bg-red-100">Delete Banner</button>
                         </div>
                     `;
                 });
@@ -1071,8 +1144,7 @@
             btn.disabled = true;
 
             try {
-                const file = document.getElementById('bannerFileInput').files[0];
-                const imageUrl = await uploadToImgBB(file);
+                const imageUrl = validatedImageUrl(document.getElementById('bannerUrlInput').value.trim(), true);
                 await db.collection('banners').add({
                     imageUrl: imageUrl,
                     active: true,
@@ -1080,7 +1152,7 @@
                 });
                 closeModal('bannerModal');
             } catch (err) {
-                alert("ব্যানার আপলোড হতে সমস্যা হয়েছে: " + err.message);
+                alert("ব্যানার সেভ হতে সমস্যা হয়েছে: " + err.message);
             } finally {
                 btn.disabled = false;
             }
@@ -1088,7 +1160,7 @@
 
         function deleteBanner(id) {
             if (confirm("ব্যানারটি মুছে ফেলতে চান?")) {
-                db.collection('banners').doc(id).delete();
+                db.collection('banners').doc(id).delete().catch(err => alert('মুছে ফেলা যায়নি: ' + err.message));
             }
         }
 

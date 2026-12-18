@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Login / Register — Mihadx BD</title>
+    <meta name="description" content="Mihadx.pro.bd অ্যাকাউন্টে লগইন বা রেজিস্টার করুন।">
+    <link rel="icon" type="image/png" href="EFootball_logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,7 +40,7 @@
         <form id="loginForm" onsubmit="handleEmailLogin(event)" class="space-y-4">
             <div>
                 <label class="text-xs font-bold text-slate-300 block mb-1">ইমেইল ঠিকানা</label>
-                <input type="email" id="loginEmail" required placeholder="yourname@gmail.com" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
+                <input type="email" id="loginEmail" autocomplete="email" required placeholder="yourname@gmail.com" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
             </div>
             <div>
                 <div class="flex justify-between items-center mb-1">
@@ -45,8 +48,8 @@
                     <button type="button" onclick="handleForgotPassword()" class="text-[10px] text-purple-400 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</button>
                 </div>
                 <div class="relative">
-                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 pr-10 rounded-xl focus:outline-none focus:border-purple-500">
-                    <button type="button" onclick="togglePassVisibility('loginPassword', this)" class="absolute right-3 top-3 text-slate-400 hover:text-white">
+                    <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 pr-10 rounded-xl focus:outline-none focus:border-purple-500">
+                    <button type="button" aria-label="Show or hide password" title="Show or hide password" onclick="togglePassVisibility('loginPassword', this)" class="absolute right-1 top-1 min-w-[44px] min-h-[44px] text-slate-300 hover:text-white">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </div>
@@ -60,24 +63,24 @@
         <form id="regForm" onsubmit="handleEmailRegister(event)" class="space-y-3.5 hidden">
             <div>
                 <label class="text-xs font-bold text-slate-300 block mb-1">আপনার নাম</label>
-                <input type="text" id="regName" required placeholder="**********" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
+                <input type="text" id="regName" autocomplete="name" required placeholder="**********" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
             </div>
             <div>
                 <label class="text-xs font-bold text-slate-300 block mb-1">ইমেইল ঠিকানা</label>
-                <input type="email" id="regEmail" required placeholder="yourname@gmail.com" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
+                <input type="email" id="regEmail" autocomplete="email" required placeholder="yourname@gmail.com" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
             </div>
             <div>
                 <label class="text-xs font-bold text-slate-300 block mb-1">পাসওয়ার্ড (নূন্যতম ৬ ডিজিট)</label>
                 <div class="relative">
-                    <input type="password" id="regPassword" minlength="6" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 pr-10 rounded-xl focus:outline-none focus:border-purple-500">
-                    <button type="button" onclick="togglePassVisibility('regPassword', this)" class="absolute right-3 top-3 text-slate-400 hover:text-white">
+                    <input type="password" id="regPassword" autocomplete="new-password" minlength="6" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 pr-10 rounded-xl focus:outline-none focus:border-purple-500">
+                    <button type="button" aria-label="Show or hide password" title="Show or hide password" onclick="togglePassVisibility('regPassword', this)" class="absolute right-1 top-1 min-w-[44px] min-h-[44px] text-slate-300 hover:text-white">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </div>
             </div>
             <div>
                 <label class="text-xs font-bold text-slate-300 block mb-1">কনফার্ম পাসওয়ার্ড</label>
-                <input type="password" id="regConfirmPassword" minlength="6" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
+                <input type="password" id="regConfirmPassword" autocomplete="new-password" minlength="6" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500">
             </div>
             <button type="submit" id="regSubmitBtn" class="w-full purple-gradient text-white py-3.5 rounded-xl font-bold text-xs shadow-lg hover:opacity-95 transition">
                 নতুন একাউন্ট খুলুন
