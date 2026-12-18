@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// Mihadx.pro.bd Firestore Security Rules
+// Deploy in Firebase Console > Firestore Database > Rules. See SECURITY-SETUP.md.
+// Preferred admin identity: Firebase custom claim  admin == true
+// Fallback (current site): the verified admin Google email below.
+// The browser email check in admin.html is only UI; THESE rules are the real lock.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.token.admin == true ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email == 'ismailhoseen77@gmail.com')
+      );
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function validNewOrder() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+               'orderId', 'userId', 'customerName', 'customerEmail', 'game',
+               'packageName', 'price', 'paymentMethod', 'transactionId',
+               'status', 'createdAt', 'orderTime', 'customerWhatsApp',
+               'playerUID', 'accountEmail'
+             ])
+        && d.keys().hasAll([
+               'orderId', 'userId', 'customerName', 'customerEmail', 'game',
+               'packageName', 'price', 'paymentMethod', 'transactionId',
+               'status', 'createdAt', 'orderTime'
+             ])
+        // Never store game credentials. These fields are banned in new orders.
+        && !('accountPassword' in d)
+        && !('accountBackupCode' in d)
+        && !('password' in d)
+        && !('otp' in d)
+        && d.userId == request.auth.uid
+        && d.status == 'Pending'
+        && d.createdAt == request.time
+        && d.orderId is string && d.orderId.size() >= 6 && d.orderId.size() <= 32
+        && d.customerName is string && d.customerName.size() <= 100
+        && d.customerEmail is string && d.customerEmail.size() <= 200
+        && d.game is string && d.game.size() >= 1 && d.game.size() <= 100
+        && d.packageName is string && d.packageName.size() >= 1 && d.packageName.size() <= 200
+        && d.price is number && d.price >= 0 && d.price <= 1000000
+        && d.paymentMethod in ['bKash', 'Nagad']
+        && d.transactionId is string && d.transactionId.size() >= 4 && d.transactionId.size() <= 64
+        && d.orderTime is string && d.orderTime.size() <= 100
+        && (!('customerWhatsApp' in d) || (d.customerWhatsApp is string && d.customerWhatsApp.size() <= 32))
+        && (!('playerUID' in d) || (d.playerUID is string && d.playerUID.size() <= 64))
+        && (!('accountEmail' in d) || (d.accountEmail is string && d.accountEmail.size() <= 200));
+    }
+
+    // Storefront catalog: everyone may read, only admin may change.
+    match /games/{gameId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /packages/{packageId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Storefront queries active banners only; admin may read all.
+    match /banners/{bannerId} {
+      allow read: if isAdmin() || resource.data.active == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Single public docs used by the storefront. No listing, admin-only writes.
+    match /notices/current {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/system {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Customer profiles: own profile or admin. Customers cannot set
+    // badge/isBanned on themselves.
+    match /users/{userId} {
+      allow get: if isAdmin() || isOwner(userId);
+      allow list: if isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['uid', 'displayName', 'email', 'badge', 'createdAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.badge == 'Regular'
+        && request.resource.data.displayName is string
+        && request.resource.data.email is string;
+      allow update: if isAdmin()
+        || (isOwner(userId)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['displayName', 'email', 'uid', 'createdAt'])
+            && request.resource.data.uid == userId
+            && request.resource.data.get('badge', 'Regular') == resource.data.get('badge', 'Regular')
+            && request.resource.data.get('isBanned', false) == resource.data.get('isBanned', false));
+      allow delete: if isAdmin();
+    }
+
+    // Orders: customer creates/reads only own orders; admin manages all.
+    // Admin update/delete also allows removing old plaintext credential
+    // fields from historical orders.
+    match /orders/{orderId} {
+      allow create: if signedIn() && validNewOrder();
+      allow get: if isAdmin() || isOwner(resource.data.userId);
+      allow list: if isAdmin() || isOwner(resource.data.userId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
