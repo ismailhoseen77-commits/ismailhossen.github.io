@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login / Register — Mihadx BD</title>
+    <meta name="description" content="Mihadx.pro.bd অ্যাকাউন্টে লগইন বা রেজিস্টার করুন।">
+    <link rel="icon" type="image/png" href="EFootball_logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -46,7 +48,7 @@
                 </div>
                 <div class="relative">
                     <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 pr-10 rounded-xl focus:outline-none focus:border-purple-500">
-                    <button type="button" onclick="togglePassVisibility('loginPassword', this)" class="absolute right-3 top-3 text-slate-400 hover:text-white">
+                    <button type="button" aria-label="Show or hide password" title="Show or hide password" onclick="togglePassVisibility('loginPassword', this)" class="absolute right-1 top-1 min-w-[44px] min-h-[44px] text-slate-300 hover:text-white">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </div>
@@ -70,7 +72,7 @@
                 <label class="text-xs font-bold text-slate-300 block mb-1">পাসওয়ার্ড (নূন্যতম ৬ ডিজিট)</label>
                 <div class="relative">
                     <input type="password" id="regPassword" minlength="6" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 text-white text-xs p-3 pr-10 rounded-xl focus:outline-none focus:border-purple-500">
-                    <button type="button" onclick="togglePassVisibility('regPassword', this)" class="absolute right-3 top-3 text-slate-400 hover:text-white">
+                    <button type="button" aria-label="Show or hide password" title="Show or hide password" onclick="togglePassVisibility('regPassword', this)" class="absolute right-1 top-1 min-w-[44px] min-h-[44px] text-slate-300 hover:text-white">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </div>

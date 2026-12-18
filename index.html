@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mihadx.pro.bd — Top Up Store</title>
+    <meta name="description" content="Mihadx.pro.bd — বাংলাদেশে eFootball coins, Player+ packs ও Free Fire diamonds-এর বিশ্বস্ত গেমিং টপ-আপ শপ। bKash ও Nagad পেমেন্টে ১০–১৫ মিনিটে ডেলিভারি।">
+    <meta name="theme-color" content="#7c3aed">
+    <link rel="canonical" href="https://mihadx.pro.bd/">
+    <link rel="icon" type="image/png" href="EFootball_logo.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mihadx.pro.bd">
+    <meta property="og:title" content="Mihadx.pro.bd — Top Up Store">
+    <meta property="og:description" content="eFootball coins, Player+ packs ও Free Fire diamonds টপ-আপ করুন দ্রুত ও নিরাপদে।">
+    <meta property="og:url" content="https://mihadx.pro.bd/">
+    <meta property="og:image" content="https://mihadx.pro.bd/EFootball_logo.png">
+    <meta name="twitter:card" content="summary">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -89,6 +100,9 @@
         .carousel-slide {
             transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
         }
+        :focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
+        .banner-dot { width: .55rem; height: .55rem; border-radius: 9999px; background: rgba(255,255,255,.45); transition: all .25s ease; }
+        .banner-dot.active { width: 1.4rem; background: #fff; }
         /* Bottom Nav Smooth Icon Transition */
         nav button {
             transition: all 0.25s ease-in-out;
@@ -160,18 +174,18 @@
 
             <div class="flex items-center gap-2">
                 <!-- THEME TOGGLE -->
-                <button onclick="toggleDarkMode()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs transition">
+                <button type="button" aria-label="Toggle dark mode" title="Dark mode" onclick="toggleDarkMode()" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs transition">
                     <i id="themeIcon" class="fa-solid fa-moon"></i>
                 </button>
 
                 <!-- LANGUAGE SWITCH -->
-                <button onclick="toggleLanguage()" id="langBtn" class="px-2.5 py-1 rounded-xl bg-purple-50 dark:bg-slate-800 text-purple-700 dark:text-purple-300 font-extrabold text-[11px] border border-purple-200 dark:border-slate-700">
+                <button type="button" aria-label="Switch language between Bangla and English" onclick="toggleLanguage()" id="langBtn" class="min-h-[44px] px-3 py-2 rounded-xl bg-purple-50 dark:bg-slate-800 text-purple-700 dark:text-purple-300 font-extrabold text-[11px] border border-purple-200 dark:border-slate-700">
                     BN / EN
                 </button>
 
                 <div id="headerUserLogged" class="hidden flex items-center gap-2 bg-purple-50 dark:bg-slate-800 p-1.5 pr-3 rounded-full border border-purple-100 dark:border-slate-700 cursor-pointer" onclick="switchTab('profile')">
                     <div class="relative">
-                        <img id="headerUserAvatar" src="" class="w-7 h-7 rounded-full object-cover border border-purple-400">
+                        <img id="headerUserAvatar" src="EFootball_logo.png" alt="User profile" onerror="this.src='EFootball_logo.png'" class="w-7 h-7 rounded-full object-cover border border-purple-400">
                         <span id="headerBadgeContainer" class="absolute -bottom-1 -right-1 text-[10px]"></span>
                     </div>
                     <span id="headerUserName" class="text-xs font-bold text-slate-800 dark:text-slate-200 max-w-[90px] truncate">ইউজার</span>
@@ -229,15 +243,32 @@
             <!-- AUTO BANNER SLIDER -->
             <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md bg-slate-900 aspect-[16/9] sm:aspect-[2.5/1]" id="bannerSliderContainer">
                 <div id="bannerSlidesWrapper" class="flex h-full w-full carousel-slide">
-                    <div class="w-full h-full flex-shrink-0 bg-slate-800 flex items-center justify-center text-slate-500 text-xs">
-                        <i class="fa-solid fa-spinner fa-spin text-xl mr-2"></i> <span data-key="bannerLoading">ব্যানার লোড হচ্ছে...</span>
-                    </div>
+                    <button type="button" onclick="openCategoryView()" class="w-full h-full flex-shrink-0 bg-gradient-to-r from-purple-900 via-brand-700 to-indigo-900 flex flex-col items-center justify-center text-white p-6 text-center" aria-label="View games and top-up packages">
+                        <span class="text-lg sm:text-2xl font-black">Mihadx.pro.bd Top-Up Store</span>
+                        <span class="text-xs sm:text-sm text-purple-100 mt-2">eFootball Coins • Player+ Packs • Free Fire Diamonds</span>
+                        <span class="mt-4 bg-white text-brand-700 text-xs font-extrabold px-5 py-2.5 rounded-full">ORDER NOW</span>
+                    </button>
                 </div>
+                <div id="bannerDots" class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 hidden items-center gap-1.5 bg-slate-950/45 backdrop-blur px-2.5 py-1.5 rounded-full" aria-hidden="true"></div>
             </div>
+
+            <!-- HOME CATEGORIES + POPULAR PACKAGES -->
+            <section class="space-y-3" aria-labelledby="homeCategoriesTitle">
+                <div class="flex items-center justify-between gap-3">
+                    <h3 id="homeCategoriesTitle" class="text-base font-black text-slate-900 dark:text-white" data-key="homeCategoriesTitle">গেম ক্যাটাগরি</h3>
+                    <button type="button" onclick="openCategoryView()" class="text-xs font-bold text-brand-600 dark:text-purple-300 min-h-[44px] px-2" data-key="viewAllGames">সব গেম দেখুন</button>
+                </div>
+                <div id="homeGamesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+            </section>
+
+            <section class="space-y-3" aria-labelledby="popularPackagesTitle">
+                <h3 id="popularPackagesTitle" class="text-base font-black text-slate-900 dark:text-white" data-key="popularPackagesTitle">জনপ্রিয় প্যাকেজ</h3>
+                <div id="homePackagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+            </section>
 
             <!-- TRUST SECTION & FAQ -->
             <div class="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-center text-slate-400" data-key="whyUsTitle">কেন আমাদের থেকে টপ-আপ করবেন?</h3>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-center text-slate-600 dark:text-slate-300" data-key="whyUsTitle">কেন আমাদের থেকে টপ-আপ করবেন?</h3>
                 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm text-center space-y-1.5">
@@ -245,28 +276,28 @@
                             <i class="fa-solid fa-shield-halved"></i>
                         </div>
                         <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200" data-key="trust1Title">১০০% নিরাপদ</h4>
-                        <p class="text-[10px] text-slate-400" data-key="trust1Desc">সুরক্ষিত ও বিশ্বস্ত সার্ভিস</p>
+                        <p class="text-[10px] text-slate-600 dark:text-slate-300" data-key="trust1Desc">সুরক্ষিত ও বিশ্বস্ত সার্ভিস</p>
                     </div>
                     <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm text-center space-y-1.5">
                         <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base mx-auto">
                             <i class="fa-solid fa-bolt"></i>
                         </div>
                         <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200" data-key="trust2Title">দ্রুত ডেলিভারি</h4>
-                        <p class="text-[10px] text-slate-400" data-key="trust2Desc">১০-১৫ মিনিটে টপ-আপ</p>
+                        <p class="text-[10px] text-slate-600 dark:text-slate-300" data-key="trust2Desc">১০-১৫ মিনিটে টপ-আপ</p>
                     </div>
                     <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm text-center space-y-1.5">
                         <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-slate-800 text-sky-600 dark:text-sky-400 flex items-center justify-center text-base mx-auto">
                             <i class="fa-solid fa-headset"></i>
                         </div>
                         <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200" data-key="trust3Title">২৪/৭ সাপোর্ট</h4>
-                        <p class="text-[10px] text-slate-400" data-key="trust3Desc">সার্বক্ষণিক কাস্টমার সাপোর্ট</p>
+                        <p class="text-[10px] text-slate-600 dark:text-slate-300" data-key="trust3Desc">সার্বক্ষণিক কাস্টমার সাপোর্ট</p>
                     </div>
                     <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm text-center space-y-1.5">
                         <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-slate-800 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base mx-auto">
                             <i class="fa-solid fa-receipt"></i>
                         </div>
                         <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200" data-key="trust4Title">অর্ডার ট্র্যাকিং</h4>
-                        <p class="text-[10px] text-slate-400" data-key="trust4Desc">লাইভ অর্ডারের অবস্থা দেখুন</p>
+                        <p class="text-[10px] text-slate-600 dark:text-slate-300" data-key="trust4Desc">লাইভ অর্ডারের অবস্থা দেখুন</p>
                     </div>
                 </div>
 
@@ -295,7 +326,7 @@
         <div id="view-categories" class="view-section view-hidden-state space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
-                    <button onclick="showMainHomeView()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 flex items-center justify-center">
+                    <button onclick="showMainHomeView()" class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 flex items-center justify-center" aria-label="Go back">
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
                     <h2 class="text-base font-bold text-slate-900 dark:text-white" data-key="selectCategoryTitle">🛒 গেম ক্যাটাগরি পছন্দ করুন</h2>
@@ -304,7 +335,13 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2">
-                <input type="text" id="gameSearchInput" onkeyup="filterGamesList()" placeholder="গেমের নাম দিয়ে খুঁজুন..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-purple-500 shadow-sm">
+                <input type="search" aria-label="Search games" id="gameSearchInput" oninput="filterGamesList()" placeholder="গেমের নাম দিয়ে খুঁজুন..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-purple-500 shadow-sm">
+            </div>
+
+            <div id="noGamesFound" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-2" role="status">
+                <i class="fa-solid fa-magnifying-glass text-2xl text-brand-600"></i>
+                <p class="text-sm font-bold text-slate-800 dark:text-white" data-key="noGamesFoundTitle">কোনো গেম পাওয়া যায়নি</p>
+                <p class="text-xs text-slate-600 dark:text-slate-300" data-key="noGamesFoundDesc">অন্য নাম দিয়ে খুঁজে দেখুন।</p>
             </div>
 
             <div id="dynamicGamesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
@@ -318,7 +355,7 @@
         <div id="view-packages" class="view-section view-hidden-state space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
-                    <button onclick="openCategoryView()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 flex items-center justify-center">
+                    <button onclick="openCategoryView()" class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 flex items-center justify-center" aria-label="Go back">
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
                     <h2 class="text-base font-bold text-slate-900 dark:text-white" id="packageSectionTitle" data-key="packageSectionTitle">প্যাকেজসমূহ</h2>
@@ -419,6 +456,32 @@
 
     </main>
 
+    <!-- FOOTER -->
+    <footer class="max-w-4xl mx-auto px-4 pb-28 md:pb-10 pt-2">
+        <div class="bg-slate-900 text-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 border border-purple-900/40">
+            <div class="grid sm:grid-cols-3 gap-6">
+                <div class="space-y-2">
+                    <h2 class="text-lg font-black text-white">Mihadx<span class="text-purple-400">.pro.bd</span></h2>
+                    <p class="text-xs leading-relaxed text-slate-300" data-key="footerDesc">বিশ্বস্ত গেমিং টপ-আপ শপ — eFootball coins, Player+ packs ও Free Fire diamonds।</p>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-white" data-key="footerSupport">সাপোর্ট</h3>
+                    <a href="https://wa.me/8801576502490" target="_blank" rel="noopener" class="flex items-center gap-2 text-xs font-bold text-emerald-300 hover:text-emerald-200 min-h-[44px]"><i class="fa-brands fa-whatsapp text-base"></i> WhatsApp Support</a>
+                    <a href="https://t.me/mihadx_pro_bd" target="_blank" rel="noopener" class="flex items-center gap-2 text-xs font-bold text-sky-300 hover:text-sky-200 min-h-[44px]"><i class="fa-brands fa-telegram text-base"></i> Telegram Support</a>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-white" data-key="footerPayment">পেমেন্ট</h3>
+                    <p class="text-xs leading-relaxed text-slate-300"><span class="font-bold text-pink-300">bKash</span> • <span class="font-bold text-orange-300">Nagad</span> • <span class="font-bold text-purple-300">Rocket</span></p>
+                    <p class="text-[11px] leading-relaxed text-slate-400" data-key="footerPaymentNote">চেকআউটে বর্তমানে bKash ও Nagad অপশন দেখানো হয়; অন্য মাধ্যমে পেমেন্টের আগে সাপোর্টে নিশ্চিত করুন।</p>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-4 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-[11px] text-slate-400">
+                <span>© <span id="footerYear">2026</span> Mihadx.pro.bd</span>
+                <span data-key="footerResponsible">নিজের টাকায়, দায়িত্বশীলভাবে অর্ডার করুন।</span>
+            </div>
+        </div>
+    </footer>
+
     <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
     <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-around md:hidden shadow-lg">
         <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-brand-600 font-bold">
@@ -467,7 +530,7 @@
                     <p class="text-[10px] text-purple-200" data-key="aiSub">স্মার্ট কাস্টমার সহায়তা</p>
                 </div>
             </div>
-            <button onclick="closeAiChat()" class="text-white/80 hover:text-white p-1">
+            <button type="button" aria-label="Close AI support chat" onclick="closeAiChat()" class="text-white/80 hover:text-white p-2 min-w-[44px] min-h-[44px]">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -492,7 +555,7 @@
     <!-- MULTI-STEP CHECKOUT MODAL -->
     <div id="checkoutModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative border border-purple-100 dark:border-slate-800 my-8">
-            <button onclick="closeModal('checkoutModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <button type="button" aria-label="Close checkout" onclick="closeModal('checkoutModal')" class="absolute top-4 right-4 text-slate-500 hover:text-slate-700 w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -623,6 +686,79 @@
         let userOrdersList = [];
         let currentOrderFilter = 'All';
         let currentLang = 'BN';
+        let allPackagesList = [];
+        let applyingHashRoute = false;
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+        function cleanDisplayName(value) {
+            return String(value ?? '')
+                .replace(/Casilas/gi, 'Casillas')
+                .replace(/suarez/gi, 'Suarez')
+                .replace(/Suarez\s*&\s*Casillas/gi, 'Suarez & Casillas')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+        function safeImageUrl(value) {
+            const url = String(value ?? '').trim();
+            if (!url) return '';
+            if (/^(https?:)?\/\//i.test(url) || /^[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url)) return url;
+            return '';
+        }
+        function localGameImage(game) {
+            const name = `${game?.name || ''} ${game?.id || ''}`.toLowerCase();
+            if (name.includes('free fire') || name.includes('free-fire') || /(^|\W)ff(\W|$)/.test(name) || name.includes('diamond')) return 'free-fire-logo.png';
+            return 'EFootball_logo.png';
+        }
+        function formatDiscount(value) {
+            return cleanDisplayName(value).replace(/(\d+(?:\.\d+)?)\s*%/g, (_, n) => `${Math.round(Number(n))}%`);
+        }
+        function packageCardHtml(pkg, game) {
+            const langData = translations[currentLang];
+            const isAvailable = pkg.available !== false;
+            const fallback = localGameImage(game || selectedGameObj);
+            const packageImgSrc = safeImageUrl(pkg.imageUrl) || safeImageUrl(game?.logoUrl) || fallback;
+            const pkgName = cleanDisplayName(pkg.name || 'Package');
+            return `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-purple-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-3 relative overflow-hidden card-hover">
+                        <div class="space-y-2 text-center">
+                            <div class="w-14 h-14 mx-auto bg-slate-50 dark:bg-slate-800 rounded-2xl p-2 flex items-center justify-center border border-slate-100 dark:border-slate-700 overflow-hidden">
+                                <img src="${escapeHtml(packageImgSrc)}" alt="${escapeHtml(pkgName)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'" class="w-full h-full object-contain">
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs text-slate-900 dark:text-white leading-tight">${escapeHtml(pkgName)}</h4>
+                                ${game ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(cleanDisplayName(game.name || ''))}</p>` : ''}
+                                <div class="mt-1 font-black text-sm text-purple-700 dark:text-purple-400">৳ ${escapeHtml(pkg.price ?? 0)}</div>
+                                ${pkg.discount ? `<div class="mt-1.5 inline-block max-w-full truncate bg-red-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-sm">${escapeHtml(formatDiscount(pkg.discount))}</div>` : ''}
+                            </div>
+                        </div>
+                        <button type="button" onclick="handlePackageBuyClick('${escapeHtml(pkg.id)}')" ${!isAvailable ? 'disabled' : ''} class="w-full min-h-[44px] ${isAvailable ? 'purple-gradient text-white hover:opacity-95' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed'} py-2.5 rounded-2xl font-bold text-xs shadow-sm transition active:scale-95">
+                            ${isAvailable ? langData.buyNowBtn : langData.outOfStockBtn}
+                        </button>
+                    </div>`;
+        }
+        function gameCardHtml(game) {
+            const langData = translations[currentLang];
+            const fallback = localGameImage(game);
+            const logoSrc = safeImageUrl(game.logoUrl) || fallback;
+            const gameName = cleanDisplayName(game.name || 'Game');
+            return `
+                    <button type="button" onclick="selectDynamicGame('${escapeHtml(game.id)}')" class="game-card-el relative group bg-white dark:bg-slate-900 rounded-3xl p-4 border-2 border-slate-200 dark:border-slate-800 shadow-sm text-left transition-all duration-300 transform active:scale-95 hover:border-brand-500">
+                        <div class="flex items-center gap-3 relative z-10">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-slate-800 p-1 border border-purple-100 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                                <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(gameName)} logo" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'" class="w-full h-full object-contain">
+                            </div>
+                            <div class="overflow-hidden">
+                                <h3 class="game-name-txt font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-brand-600 transition truncate">${escapeHtml(gameName)}</h3>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">${game.type === 'uid' ? 'Player UID' : 'In-Game Login'}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-brand-600 bg-purple-50 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+                            ${langData.viewPackagesBtn} <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                        </div>
+                    </button>`;
+        }
 
         const OPENROUTER_API_KEY = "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";
 
@@ -637,6 +773,16 @@
                 heroSubtitle: "আপনার বিশ্বস্ত গেইমিং টপ-আপ স্টোর। গেম পছন্দ করুন এবং মাত্র ১০-১৫ মিনিটের মধ্যে দ্রুত টপ-আপ বুঝে নিন!",
                 exploreGamesBtn: "গেমসমূহ দেখুন",
                 bannerLoading: "ব্যানার লোড হচ্ছে...",
+                homeCategoriesTitle: "গেম ক্যাটাগরি",
+                viewAllGames: "সব গেম দেখুন",
+                popularPackagesTitle: "জনপ্রিয় প্যাকেজ",
+                noGamesFoundTitle: "কোনো গেম পাওয়া যায়নি",
+                noGamesFoundDesc: "অন্য নাম দিয়ে খুঁজে দেখুন।",
+                footerDesc: "বিশ্বস্ত গেমিং টপ-আপ শপ — eFootball coins, Player+ packs ও Free Fire diamonds।",
+                footerSupport: "সাপোর্ট",
+                footerPayment: "পেমেন্ট",
+                footerPaymentNote: "চেকআউটে বর্তমানে bKash ও Nagad অপশন দেখানো হয়; অন্য মাধ্যমে পেমেন্টের আগে সাপোর্টে নিশ্চিত করুন।",
+                footerResponsible: "নিজের টাকায়, দায়িত্বশীলভাবে অর্ডার করুন।",
                 whyUsTitle: "কেন আমাদের থেকে টপ-আপ করবেন?",
                 trust1Title: "১০০% নিরাপদ",
                 trust1Desc: "সুরক্ষিত ও বিশ্বস্ত সার্ভিস",
@@ -727,6 +873,16 @@
                 heroSubtitle: "Your Gaming Top-Up Store. Choose Your Game. Get Your Top-Up instantly within 10-15 minutes!",
                 exploreGamesBtn: "Explore Games",
                 bannerLoading: "Loading Banners...",
+                homeCategoriesTitle: "Game Categories",
+                viewAllGames: "View all games",
+                popularPackagesTitle: "Popular Packages",
+                noGamesFoundTitle: "No games found",
+                noGamesFoundDesc: "Try searching with a different name.",
+                footerDesc: "Trusted gaming top-up shop — eFootball coins, Player+ packs and Free Fire diamonds.",
+                footerSupport: "Support",
+                footerPayment: "Payment",
+                footerPaymentNote: "Checkout currently shows bKash and Nagad; please confirm with support before paying by another method.",
+                footerResponsible: "Order responsibly with your own money.",
                 whyUsTitle: "WHY CHOOSE US?",
                 trust1Title: "100% Safe",
                 trust1Desc: "Secure & Trusted Service",
@@ -830,6 +986,7 @@
                 }
             }, 50);
             updateNavActive('home');
+            if (!applyingHashRoute && location.hash) history.replaceState(null, '', location.pathname + location.search);
         }
 
         function openCategoryView() {
@@ -842,6 +999,7 @@
                 }
             }, 50);
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (!applyingHashRoute) history.replaceState(null, '', '#games');
         }
 
         function openPackagesView() {
@@ -912,7 +1070,7 @@
             
             const userWrapper = document.createElement('div');
             userWrapper.className = "flex items-start gap-2 justify-end";
-            userWrapper.innerHTML = `<div class="bg-purple-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[80%] leading-relaxed">${msg}</div>`;
+            userWrapper.innerHTML = `<div class="bg-purple-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[80%] leading-relaxed">${escapeHtml(msg)}</div>`;
             chatBox.appendChild(userWrapper);
             
             input.value = '';
@@ -942,7 +1100,7 @@
 
                 const aiWrapper = document.createElement('div');
                 aiWrapper.className = "flex items-start gap-2";
-                aiWrapper.innerHTML = `<div class="w-7 h-7 rounded-full purple-gradient text-white flex items-center justify-center text-xs shrink-0 font-bold">AI</div><div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none border border-slate-200 dark:border-slate-700 shadow-sm text-slate-700 dark:text-slate-200 max-w-[80%] leading-relaxed whitespace-pre-line">${replyText}</div>`;
+                aiWrapper.innerHTML = `<div class="w-7 h-7 rounded-full purple-gradient text-white flex items-center justify-center text-xs shrink-0 font-bold">AI</div><div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none border border-slate-200 dark:border-slate-700 shadow-sm text-slate-700 dark:text-slate-200 max-w-[80%] leading-relaxed whitespace-pre-line">${escapeHtml(replyText)}</div>`;
                 chatBox.appendChild(aiWrapper);
             } catch (err) {
                 console.error(err);
@@ -981,10 +1139,11 @@
 
             if (selectedGameObj) {
                 const pkgTitle = document.getElementById('packageSectionTitle');
-                if (pkgTitle) pkgTitle.innerText = `${selectedGameObj.name} ${langData.packageSectionTitle}`;
+                if (pkgTitle) pkgTitle.innerText = `${cleanDisplayName(selectedGameObj.name)} ${langData.packageSectionTitle}`;
             }
 
             renderDynamicGamesHTML();
+            renderHomeSections();
             renderPackagesHTML();
             renderUserOrdersList();
         }
@@ -1005,6 +1164,8 @@
             loadNoticeData();
             loadBannersAutoSlider();
             loadDynamicGames();
+            loadPopularPackages();
+            document.getElementById('footerYear').textContent = new Date().getFullYear();
             loadPaymentSettings();
             showMainHomeView();
         });
@@ -1109,30 +1270,36 @@
         function loadBannersAutoSlider() {
             db.collection('banners').where('active', '==', true).onSnapshot((snapshot) => {
                 activeBannersList = [];
-                snapshot.forEach(doc => activeBannersList.push(doc.data()));
+                snapshot.forEach(doc => activeBannersList.push({ id: doc.id, ...doc.data() }));
 
                 const wrapper = document.getElementById('bannerSlidesWrapper');
+                const dots = document.getElementById('bannerDots');
                 if (!activeBannersList.length) {
-                    wrapper.innerHTML = `
-                        <div class="w-full h-full flex-shrink-0 bg-gradient-to-r from-purple-900 to-indigo-900 flex flex-col items-center justify-center text-white p-4 text-center">
-                            <h3 class="text-base sm:text-lg font-bold">Mihadx.pro.bd TopUp Store</h3>
-                            <p class="text-xs text-purple-200 mt-1">Instant & Trusted Gaming Service</p>
-                        </div>
-                    `;
+                    if (dots) { dots.classList.add('hidden'); dots.classList.remove('flex'); }
                     return;
                 }
 
-                let slidesHtml = '';
-                activeBannersList.forEach((b) => {
-                    slidesHtml += `
-                        <div class="w-full h-full flex-shrink-0 relative">
-                            <img src="${b.imageUrl}" class="w-full h-full object-contain bg-slate-900" alt="Banner">
-                        </div>
-                    `;
-                });
-                wrapper.innerHTML = slidesHtml;
+                wrapper.innerHTML = activeBannersList.map((b, idx) => {
+                    const alt = cleanDisplayName(b.alt || b.title || b.name || 'Mihadx.pro.bd promotional banner — view top-up packages');
+                    const src = safeImageUrl(b.imageUrl);
+                    if (!src) {
+                        return `<button type="button" onclick="openCategoryView()" class="w-full h-full flex-shrink-0 bg-gradient-to-r from-purple-900 via-brand-700 to-indigo-900 flex flex-col items-center justify-center text-white p-6 text-center" aria-label="${escapeHtml(alt)}"><span class="text-lg sm:text-2xl font-black">Mihadx.pro.bd Top-Up Store</span><span class="mt-4 bg-white text-brand-700 text-xs font-extrabold px-5 py-2.5 rounded-full">ORDER NOW</span></button>`;
+                    }
+                    return `
+                        <button type="button" onclick="openCategoryView()" class="w-full h-full flex-shrink-0 relative block bg-slate-900" aria-label="${escapeHtml(alt)}">
+                            <img src="${escapeHtml(src)}" class="w-full h-full object-contain bg-slate-900" alt="${escapeHtml(alt)}" loading="${idx === 0 ? 'eager' : 'lazy'}" onerror="this.closest('button').innerHTML='<span class=&quot;flex h-full flex-col items-center justify-center bg-gradient-to-r from-purple-900 to-indigo-900 text-white p-6 text-center&quot;><span class=&quot;text-lg sm:text-2xl font-black&quot;>Mihadx.pro.bd Top-Up Store</span><span class=&quot;mt-4 bg-white text-brand-700 text-xs font-extrabold px-5 py-2.5 rounded-full&quot;>ORDER NOW</span></span>'">
+                        </button>`;
+                }).join('');
+                if (dots) {
+                    dots.innerHTML = activeBannersList.map((_, idx) => `<span class="banner-dot${idx === 0 ? ' active' : ''}"></span>`).join('');
+                    dots.classList.toggle('hidden', activeBannersList.length <= 1);
+                    dots.classList.toggle('flex', activeBannersList.length > 1);
+                }
                 currentBannerIdx = 0;
+                wrapper.style.transform = 'translateX(0%)';
                 startAutoSlider();
+            }, () => {
+                // Keep the self-contained default banner if Firestore is unavailable.
             });
         }
 
@@ -1157,6 +1324,7 @@
                 if (wrapper) {
                     wrapper.style.transform = `translateX(-${currentBannerIdx * 100}%)`;
                 }
+                document.querySelectorAll('#bannerDots .banner-dot').forEach((dot, idx) => dot.classList.toggle('active', idx === currentBannerIdx));
             }, 3800);
         }
 
@@ -1167,53 +1335,86 @@
                     gamesMap[doc.id] = { id: doc.id, ...doc.data() };
                 });
                 renderDynamicGamesHTML();
+                renderHomeSections();
+                applyHashRoute();
             });
         }
+
+        function loadPopularPackages() {
+            db.collection('packages').onSnapshot((snapshot) => {
+                allPackagesList = [];
+                snapshot.forEach(doc => {
+                    const pkg = { id: doc.id, ...doc.data() };
+                    allPackagesList.push(pkg);
+                    if (!packagesMap[pkg.id]) packagesMap[pkg.id] = pkg;
+                });
+                renderHomeSections();
+            }, () => { allPackagesList = []; renderHomeSections(); });
+        }
+
+        function renderHomeSections() {
+            const homeGames = document.getElementById('homeGamesGrid');
+            const homePackages = document.getElementById('homePackagesGrid');
+            const gamesList = Object.values(gamesMap);
+            if (homeGames) {
+                homeGames.innerHTML = gamesList.length
+                    ? gamesList.map(gameCardHtml).join('')
+                    : `<div class="col-span-full text-center py-6 text-slate-500 dark:text-slate-400 text-xs">${translations[currentLang].gamesLoading}</div>`;
+            }
+            if (homePackages) {
+                const popular = [...allPackagesList]
+                    .filter(pkg => pkg.available !== false)
+                    .sort((a, b) => (Number(b.discount ? 1 : 0) - Number(a.discount ? 1 : 0)) || ((Number(a.price) || 0) - (Number(b.price) || 0)))
+                    .slice(0, 4);
+                homePackages.innerHTML = popular.length
+                    ? popular.map(pkg => packageCardHtml(pkg, gamesMap[pkg.gameId])).join('')
+                    : `<div class="col-span-full text-center py-6 text-slate-500 dark:text-slate-400 text-xs">${translations[currentLang].gamesLoading}</div>`;
+            }
+        }
+
+        function applyHashRoute() {
+            const match = location.hash.match(/^#category\/(.+)$/);
+            if (location.hash === '#games') {
+                applyingHashRoute = true;
+                openCategoryView();
+                applyingHashRoute = false;
+            } else if (match) {
+                const gameId = decodeURIComponent(match[1]);
+                if (gamesMap[gameId] && selectedGameObj?.id !== gameId) {
+                    applyingHashRoute = true;
+                    selectDynamicGame(gameId);
+                    applyingHashRoute = false;
+                }
+            }
+        }
+        window.addEventListener('hashchange', applyHashRoute);
 
         function renderDynamicGamesHTML() {
             const container = document.getElementById('dynamicGamesGrid');
             if (!container) return;
             const langData = translations[currentLang];
-
             const gamesList = Object.values(gamesMap);
             if (!gamesList.length) {
-                container.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 text-xs">${langData.noGamesAdded}</div>`;
+                container.innerHTML = `<div class="col-span-full text-center py-6 text-slate-500 dark:text-slate-400 text-xs">${langData.noGamesAdded}</div>`;
                 return;
             }
-
-            let html = '';
-            gamesList.forEach(game => {
-                html += `
-                    <button onclick="selectDynamicGame('${game.id}')" class="game-card-el relative group bg-white dark:bg-slate-900 rounded-3xl p-4 border-2 border-slate-200 dark:border-slate-800 shadow-sm text-left transition-all duration-300 transform active:scale-95 hover:border-brand-500">
-                        <div class="flex items-center gap-3 relative z-10">
-                            <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-slate-800 p-1 border border-purple-100 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
-                                <img src="${game.logoUrl}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/808/808439.png'" class="w-full h-full object-contain">
-                            </div>
-                            <div class="overflow-hidden">
-                                <h3 class="game-name-txt font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-brand-600 transition truncate">${game.name}</h3>
-                                <p class="text-[10px] text-slate-400 font-medium">${game.type === 'uid' ? 'Player UID' : 'In-Game Login'}</p>
-                            </div>
-                        </div>
-                        <div class="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-brand-600 bg-purple-50 dark:bg-slate-800 px-2.5 py-1 rounded-full">
-                            ${langData.viewPackagesBtn} <i class="fa-solid fa-arrow-right text-[9px]"></i>
-                        </div>
-                    </button>
-                `;
-            });
-            container.innerHTML = html;
+            container.innerHTML = gamesList.map(gameCardHtml).join('');
+            filterGamesList();
         }
 
         function filterGamesList() {
-            const q = document.getElementById('gameSearchInput').value.toLowerCase().trim();
-            const cards = document.querySelectorAll('.game-card-el');
+            const input = document.getElementById('gameSearchInput');
+            const q = (input?.value || '').toLowerCase().trim();
+            const cards = document.querySelectorAll('#dynamicGamesGrid .game-card-el');
+            let visible = 0;
             cards.forEach(card => {
                 const txt = card.querySelector('.game-name-txt')?.innerText.toLowerCase() || '';
-                if (txt.includes(q)) {
-                    card.classList.remove('hidden');
-                } else {
-                    card.classList.add('hidden');
-                }
+                const show = txt.includes(q);
+                card.classList.toggle('hidden', !show);
+                if (show) visible++;
             });
+            const empty = document.getElementById('noGamesFound');
+            if (empty) empty.classList.toggle('hidden', !(q && cards.length && visible === 0));
         }
 
         function selectDynamicGame(gameId) {
@@ -1221,7 +1422,8 @@
             if (!game) return;
             selectedGameObj = game;
             const langData = translations[currentLang];
-            document.getElementById('packageSectionTitle').innerText = `${game.name} ${langData.packageSectionTitle}`;
+            document.getElementById('packageSectionTitle').innerText = `${cleanDisplayName(game.name)} ${langData.packageSectionTitle}`;
+            if (!applyingHashRoute) history.replaceState(null, '', `#category/${encodeURIComponent(game.id)}`);
             openPackagesView();
             loadPackagesForGame(game.id);
         }
@@ -1251,44 +1453,18 @@
             const grid = document.getElementById('userPackagesGrid');
             if (!grid) return;
             const langData = translations[currentLang];
-
             if (!rawPackagesList.length) {
-                grid.innerHTML = `<div class="col-span-full py-8 text-center text-slate-400 text-xs">${langData.noPackagesAvailable}</div>`;
+                grid.innerHTML = `<div class="col-span-full py-8 text-center text-slate-500 dark:text-slate-400 text-xs">${langData.noPackagesAvailable}</div>`;
                 return;
             }
-
-            let html = '';
-            rawPackagesList.forEach(pkg => {
-                const isAvailable = pkg.available !== false;
-                const packageImgSrc = pkg.imageUrl || (selectedGameObj ? selectedGameObj.logoUrl : '') || 'https://cdn-icons-png.flaticon.com/512/308/308439.png';
-
-                html += `
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-purple-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-3 relative overflow-hidden card-hover">
-                        ${pkg.discount ? `<div class="absolute top-2 right-2 bg-red-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-sm">${pkg.discount}</div>` : ''}
-                        
-                        <div class="space-y-2 text-center">
-                            <div class="w-14 h-14 mx-auto bg-slate-50 dark:bg-slate-800 rounded-2xl p-2 flex items-center justify-center border border-slate-100 dark:border-slate-700 overflow-hidden">
-                                <img src="${packageImgSrc}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/308/308439.png'" class="w-full h-full object-contain">
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-xs text-slate-900 dark:text-white leading-tight truncate">${pkg.name}</h4>
-                                <div class="mt-1 font-black text-sm text-purple-700 dark:text-purple-400">৳ ${pkg.price}</div>
-                            </div>
-                        </div>
-
-                        <button onclick="handlePackageBuyClick('${pkg.id}')" ${!isAvailable ? 'disabled' : ''} class="w-full ${isAvailable ? 'purple-gradient text-white hover:opacity-95' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'} py-2.5 rounded-2xl font-bold text-xs shadow-sm transition active:scale-95">
-                            ${isAvailable ? langData.buyNowBtn : langData.outOfStockBtn}
-                        </button>
-                    </div>
-                `;
-            });
-            grid.innerHTML = html;
+            grid.innerHTML = rawPackagesList.map(pkg => packageCardHtml(pkg, selectedGameObj)).join('');
         }
 
         function handlePackageBuyClick(pkgId) {
             const pkg = packagesMap[pkgId];
             if (!pkg) return;
             selectedPackage = pkg;
+            if (pkg.gameId && gamesMap[pkg.gameId]) selectedGameObj = gamesMap[pkg.gameId];
             if (!currentUser) {
                 window.location.href = 'login.html';
             } else {
@@ -1298,8 +1474,8 @@
 
         function openCheckoutModal(pkg) {
             const langData = translations[currentLang];
-            document.getElementById('checkoutGameBadge').innerText = selectedGameObj ? selectedGameObj.name : 'TopUp';
-            document.getElementById('checkoutPackageName').innerText = pkg.name || '';
+            document.getElementById('checkoutGameBadge').innerText = selectedGameObj ? cleanDisplayName(selectedGameObj.name) : 'TopUp';
+            document.getElementById('checkoutPackageName').innerText = cleanDisplayName(pkg.name || '');
             document.getElementById('checkoutPackagePrice').innerText = pkg.price || 0;
             document.getElementById('trxIdInput').value = '';
 

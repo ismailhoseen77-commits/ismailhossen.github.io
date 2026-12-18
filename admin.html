@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mihadx.pro.bd — Admin Control Center</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="EFootball_logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -112,13 +114,13 @@
                             <p class="text-[10px] text-slate-400">Control Panel v3.0</p>
                         </div>
                     </div>
-                    <button onclick="toggleSidebarDrawer(false)" class="md:hidden text-slate-400 hover:text-white">
+                    <button type="button" aria-label="Close admin menu" onclick="toggleSidebarDrawer(false)" class="md:hidden text-slate-300 hover:text-white min-w-[44px] min-h-[44px]">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
 
                 <div class="p-4 bg-slate-800/50 m-3 rounded-2xl border border-slate-700/50 flex items-center gap-3">
-                    <img id="adminAvatar" src="https://via.placeholder.com/40" class="w-9 h-9 rounded-full object-cover border border-purple-500">
+                    <img id="adminAvatar" src="EFootball_logo.png" alt="Admin profile" onerror="this.src='EFootball_logo.png'" class="w-9 h-9 rounded-full object-cover border border-purple-500">
                     <div class="overflow-hidden">
                         <p id="adminName" class="text-xs font-bold text-white truncate">Admin</p>
                         <p id="adminEmail" class="text-[10px] text-purple-300 truncate font-mono">---</p>
@@ -175,7 +177,7 @@
         <!-- MAIN CONTENT AREA -->
         <div class="flex-1 flex flex-col h-screen overflow-hidden">
             <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between md:hidden">
-                <button onclick="toggleSidebarDrawer(true)" class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl">
+                <button type="button" aria-label="Open admin menu" onclick="toggleSidebarDrawer(true)" class="p-2 min-w-[44px] min-h-[44px] text-slate-600 hover:bg-slate-100 rounded-xl">
                     <i class="fa-solid fa-bars text-xl"></i>
                 </button>
                 <h1 class="text-base font-black text-slate-900">Admin Control Center</h1>
@@ -413,7 +415,7 @@
     <!-- GAME MODAL -->
     <div id="gameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative border border-purple-100">
-            <button onclick="closeModal('gameModal')" class="absolute top-4 right-4 text-slate-400 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <button type="button" aria-label="Close dialog" onclick="closeModal(\'gameModal\')" class="absolute top-3 right-3 text-slate-500 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন গেম যোগ করুন</h3>
@@ -443,7 +445,7 @@
     <!-- PACKAGE MODAL -->
     <div id="packageModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative border border-purple-100">
-            <button onclick="closeModal('packageModal')" class="absolute top-4 right-4 text-slate-400 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <button type="button" aria-label="Close dialog" onclick="closeModal(\'packageModal\')" class="absolute top-3 right-3 text-slate-500 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন প্যাকেজ যোগ করুন</h3>
@@ -481,7 +483,7 @@
     <!-- BANNER MODAL -->
     <div id="bannerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative border border-purple-100">
-            <button onclick="closeModal('bannerModal')" class="absolute top-4 right-4 text-slate-400 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <button type="button" aria-label="Close dialog" onclick="closeModal(\'bannerModal\')" class="absolute top-3 right-3 text-slate-500 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন ব্যানার আপলোড</h3>
@@ -521,6 +523,16 @@
         const IMGBB_API_KEY = "9f26dbee63b4f5582587d8bf80f4044b";
 
         let currentAdminUser = null;
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+        function safeImageUrl(value) {
+            const url = String(value ?? '').trim();
+            return (/^(https?:)?\/\//i.test(url) || /^[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url)) ? url : '';
+        }
+        function cleanDisplayName(value) {
+            return String(value ?? '').replace(/Casilas/gi, 'Casillas').replace(/suarez/gi, 'Suarez').replace(/Suarez\s*&\s*Casillas/gi, 'Suarez & Casillas').replace(/\s+/g, ' ').trim();
+        }
         let activeFilterGameId = 'all';
         let globalOrdersCache = [];
         let salesChartInstance = null;
@@ -547,11 +559,15 @@
             if (saveBtn) {
                 saveBtn.addEventListener('click', () => {
                     const maintenanceToggle = document.getElementById('maintenanceToggle');
+                    const bkash = document.getElementById('bkashInput').value.trim();
+                    const nagad = document.getElementById('nagadInput').value.trim();
+                    if (!bkash || !nagad) { alert('bKash ও Nagad নম্বর দুটোই লিখুন।'); return; }
+                    if (!confirm('পেমেন্ট নম্বর ও মেইনটেন্যান্স সেটিংস আপডেট করবেন?')) return;
                     db.collection('settings').doc('system').set({
                         isMaintenance: maintenanceToggle ? maintenanceToggle.checked : false,
-                        bkash: document.getElementById('bkashInput').value,
-                        nagad: document.getElementById('nagadInput').value
-                    }, { merge: true }).then(() => alert('সেটিংস আপডেট হয়েছে!'));
+                        bkash: bkash,
+                        nagad: nagad
+                    }, { merge: true }).then(() => alert('সেটিংস আপডেট হয়েছে!')).catch(err => alert('সেটিংস সেভ হয়নি: ' + err.message));
                 });
             }
         });
@@ -566,7 +582,7 @@
                     currentAdminUser = user;
                     document.getElementById('loginOverlay').classList.add('hidden');
                     document.getElementById('adminApp').classList.remove('hidden');
-                    document.getElementById('adminAvatar').src = user.photoURL || 'https://via.placeholder.com/40';
+                    document.getElementById('adminAvatar').src = user.photoURL || 'EFootball_logo.png';
                     document.getElementById('adminName').innerText = user.displayName || 'Admin';
                     document.getElementById('adminEmail').innerText = user.email;
                     initAdminData();
@@ -657,9 +673,17 @@
         }
 
         function toggleMaintenanceMode(checked) {
+            const toggle = document.getElementById('maintenanceToggle');
+            if (!confirm(checked ? 'মেইনটেন্যান্স মোড চালু করলে কাস্টমাররা সাইট ব্যবহার করতে পারবে না। চালু করবেন?' : 'মেইনটেন্যান্স মোড বন্ধ করবেন?')) {
+                if (toggle) toggle.checked = !checked;
+                return;
+            }
             db.collection('settings').doc('system').set({
                 isMaintenance: checked
-            }, { merge: true }).catch(err => alert("মেইনটেনেন্স পরিবর্তন সফল হয়নি: " + err.message));
+            }, { merge: true }).catch(err => {
+                if (toggle) toggle.checked = !checked;
+                alert("মেইনটেনেন্স পরিবর্তন সফল হয়নি: " + err.message);
+            });
         }
 
         // ORDER MANAGEMENT & CHART INTEGRATION
@@ -824,11 +848,11 @@
             orders.forEach(ord => {
                 html += `
                     <tr class="hover:bg-slate-50 border-b border-slate-100">
-                        <td class="p-3.5 font-mono font-bold text-purple-700">#${ord.orderId || ord.id}</td>
-                        <td class="p-3.5">${ord.customerName || 'N/A'}<br><span class="text-[10px] text-slate-400 font-mono">${ord.customerEmail || ''}</span></td>
-                        <td class="p-3.5"><b>${ord.packageName || 'N/A'}</b><br><span class="text-[10px] text-brand-600 font-bold">${ord.game || ''}</span></td>
-                        <td class="p-3.5 font-mono">৳${ord.price || 0}<br><span class="text-[10px] text-slate-400">TrxID: ${ord.transactionId || 'N/A'}</span></td>
-                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">${ord.status || 'Pending'}</span></td>
+                        <td class="p-3.5 font-mono font-bold text-purple-700">#${escapeHtml(ord.orderId || ord.id)}</td>
+                        <td class="p-3.5">${escapeHtml(ord.customerName || 'N/A')}<br><span class="text-[10px] text-slate-500 font-mono">${escapeHtml(ord.customerEmail || '')}</span></td>
+                        <td class="p-3.5"><b>${escapeHtml(cleanDisplayName(ord.packageName || 'N/A'))}</b><br><span class="text-[10px] text-brand-600 font-bold">${escapeHtml(cleanDisplayName(ord.game || ''))}</span></td>
+                        <td class="p-3.5 font-mono">৳${ord.price || 0}<br><span class="text-[10px] text-slate-400">TrxID: ${escapeHtml(ord.transactionId || 'N/A')}</span></td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">${escapeHtml(ord.status || 'Pending')}</span></td>
                         <td class="p-3.5 text-center">
                             <select onchange="updateOrderStatus('${ord.id}', this.value)" class="bg-slate-100 border border-slate-300 rounded-lg text-[10px] p-1 font-bold">
                                 <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
@@ -843,7 +867,8 @@
         }
 
         function updateOrderStatus(docId, newStatus) {
-            db.collection('orders').doc(docId).update({ status: newStatus });
+            if (newStatus === 'Cancelled' && !confirm('এই অর্ডারটি বাতিল হিসেবে চিহ্নিত করবেন?')) { fetchOrdersRealtime(); return; }
+            db.collection('orders').doc(docId).update({ status: newStatus }).catch(err => alert('স্ট্যাটাস আপডেট হয়নি: ' + err.message));
         }
 
         // GAME CATEGORY MANAGEMENT
@@ -856,17 +881,17 @@
 
                 snapshot.forEach(doc => {
                     const g = doc.data();
-                    selectOptions += `<option value="${doc.id}">${g.name}</option>`;
+                    selectOptions += `<option value="${escapeHtml(doc.id)}">${escapeHtml(cleanDisplayName(g.name))}</option>`;
                     html += `
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                             <div class="flex items-center gap-3">
-                                <img src="${g.logoUrl}" class="w-10 h-10 object-contain rounded-lg border border-slate-100">
+                                <img src="${escapeHtml(safeImageUrl(g.logoUrl) || 'EFootball_logo.png')}" alt="${escapeHtml(cleanDisplayName(g.name))} logo" loading="lazy" onerror="this.onerror=null;this.src='EFootball_logo.png'" class="w-10 h-10 object-contain rounded-lg border border-slate-100">
                                 <div>
-                                    <h4 class="font-bold text-xs text-slate-900">${g.name}</h4>
-                                    <span class="text-[10px] text-slate-400 uppercase">${g.type}</span>
+                                    <h4 class="font-bold text-xs text-slate-900">${escapeHtml(cleanDisplayName(g.name))}</h4>
+                                    <span class="text-[10px] text-slate-500 uppercase">${escapeHtml(g.type || '')}</span>
                                 </div>
                             </div>
-                            <button onclick="deleteGame('${doc.id}')" class="text-red-500 hover:bg-red-50 p-2 rounded-xl transition">
+                            <button type="button" aria-label="Delete game" title="Delete game" onclick="deleteGame('${escapeHtml(doc.id)}')" class="text-red-500 hover:bg-red-50 p-2 min-w-[44px] min-h-[44px] rounded-xl transition">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -907,7 +932,7 @@
 
         function deleteGame(id) {
             if (confirm("আপনি কি নিশ্চিত যে এই গেমটি মুছে ফেলতে চান?")) {
-                db.collection('games').doc(id).delete();
+                db.collection('games').doc(id).delete().catch(err => alert('মুছে ফেলা যায়নি: ' + err.message));
             }
         }
 
@@ -918,7 +943,7 @@
                 let html = `<button onclick="filterPackages('all')" class="px-3 py-1.5 rounded-xl font-bold ${activeFilterGameId === 'all' ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}">All Games</button>`;
                 snapshot.forEach(doc => {
                     const g = doc.data();
-                    html += `<button onclick="filterPackages('${doc.id}')" class="px-3 py-1.5 rounded-xl font-bold ${activeFilterGameId === doc.id ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}">${g.name}</button>`;
+                    html += `<button onclick="filterPackages('${doc.id}')" class="px-3 py-1.5 rounded-xl font-bold ${activeFilterGameId === doc.id ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}">${escapeHtml(cleanDisplayName(g.name))}</button>`;
                 });
                 if (container) container.innerHTML = html;
             });
@@ -950,9 +975,9 @@
                 packageList.forEach(p => {
                     html += `
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 relative">
-                            <h4 class="font-bold text-xs text-slate-900">${p.name}</h4>
+                            <h4 class="font-bold text-xs text-slate-900">${escapeHtml(cleanDisplayName(p.name))}</h4>
                             <p class="text-sm font-extrabold text-purple-700">৳${p.price}</p>
-                            <button onclick="deletePackage('${p.id}')" class="text-xs text-red-500 font-bold hover:underline">Delete</button>
+                            <button type="button" aria-label="Delete package" onclick="deletePackage('${escapeHtml(p.id)}')" class="text-xs text-red-500 font-bold hover:underline">Delete</button>
                         </div>
                     `;
                 });
@@ -997,7 +1022,7 @@
 
         function deletePackage(id) {
             if (confirm("প্যাকেজটি মুছে ফেলতে চান?")) {
-                db.collection('packages').doc(id).delete();
+                db.collection('packages').doc(id).delete().catch(err => alert('মুছে ফেলা যায়নি: ' + err.message));
             }
         }
 
@@ -1010,8 +1035,8 @@
                     const u = doc.data();
                     html += `
                         <tr class="hover:bg-slate-50 border-b border-slate-100">
-                            <td class="p-3.5 font-bold">${u.displayName || 'User'}</td>
-                            <td class="p-3.5 font-mono text-slate-500">${u.email || 'N/A'}</td>
+                            <td class="p-3.5 font-bold">${escapeHtml(u.displayName || 'User')}</td>
+                            <td class="p-3.5 font-mono text-slate-500">${escapeHtml(u.email || 'N/A')}</td>
                             <td class="p-3.5 font-mono">${(u.uid || '').slice(-6).toUpperCase()}</td>
                             <td class="p-3.5">
                                 <select onchange="updateUserBadge('${doc.id}', this.value)" class="bg-slate-100 border border-slate-300 rounded-lg p-1 font-bold">
@@ -1040,7 +1065,8 @@
         }
 
         function toggleUserBan(uid, isBanned) {
-            db.collection('users').doc(uid).update({ isBanned: isBanned });
+            if (!confirm(isBanned ? 'এই ইউজারকে ব্যান করবেন?' : 'এই ইউজারের ব্যান তুলে দেবেন?')) return;
+            db.collection('users').doc(uid).update({ isBanned: isBanned }).catch(err => alert('ইউজার আপডেট হয়নি: ' + err.message));
         }
 
         // BANNERS MANAGEMENT
@@ -1052,8 +1078,8 @@
                     const b = doc.data();
                     html += `
                         <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                            <img src="${b.imageUrl}" class="w-full h-28 object-cover rounded-xl">
-                            <button onclick="deleteBanner('${doc.id}')" class="w-full bg-red-50 text-red-600 text-xs font-bold py-1.5 rounded-xl hover:bg-red-100">Delete Banner</button>
+                            <img src="${escapeHtml(safeImageUrl(b.imageUrl) || 'EFootball_logo.png')}" alt="Homepage banner" loading="lazy" onerror="this.onerror=null;this.src='EFootball_logo.png'" class="w-full h-28 object-cover rounded-xl">
+                            <button type="button" aria-label="Delete banner" onclick="deleteBanner('${escapeHtml(doc.id)}')" class="w-full bg-red-50 text-red-600 text-xs font-bold py-1.5 rounded-xl hover:bg-red-100">Delete Banner</button>
                         </div>
                     `;
                 });
@@ -1088,7 +1114,7 @@
 
         function deleteBanner(id) {
             if (confirm("ব্যানারটি মুছে ফেলতে চান?")) {
-                db.collection('banners').doc(id).delete();
+                db.collection('banners').doc(id).delete().catch(err => alert('মুছে ফেলা যায়নি: ' + err.message));
             }
         }
 
