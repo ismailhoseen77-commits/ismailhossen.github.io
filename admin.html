@@ -834,6 +834,53 @@
             });
         }
 
+        // Credentials are masked by default and never embedded in HTML/attributes;
+        // show/copy reads them from the in-memory admin cache on explicit click.
+        function credentialHtml(ord) {
+            const hasPass = !!ord.accountPassword;
+            const hasCode = !!ord.accountBackupCode;
+            if (!hasPass && !hasCode) return '';
+            const row = (label, field) => `
+                <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-[10px] font-bold text-slate-500">${label}:</span>
+                    <span id="cred-${field}-${escapeHtml(ord.id)}" class="text-[10px] font-mono text-slate-700">••••••••</span>
+                    <button type="button" onclick="toggleCredential('${escapeHtml(ord.id)}', '${field}', this)" class="text-[10px] font-bold text-purple-700 underline">Show</button>
+                    <button type="button" onclick="copyCredential('${escapeHtml(ord.id)}', '${field}')" class="text-[10px] font-bold text-purple-700 underline">Copy</button>
+                </div>`;
+            return `<div class="mt-1.5 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                ${hasPass ? row('Password', 'accountPassword') : ''}
+                ${hasCode ? row('Backup Code', 'accountBackupCode') : ''}
+                <button type="button" onclick="deleteOrderCredentials('${escapeHtml(ord.id)}')" class="mt-1.5 text-[10px] font-bold text-red-600 underline">Delete password/backup</button>
+            </div>`;
+        }
+
+        function toggleCredential(docId, field, btn) {
+            const ord = globalOrdersCache.find(o => o.id === docId);
+            const el = document.getElementById('cred-' + field + '-' + docId);
+            if (!ord || !el) return;
+            const showing = el.dataset.shown === '1';
+            el.textContent = showing ? '••••••••' : String(ord[field] || '');
+            el.dataset.shown = showing ? '' : '1';
+            btn.textContent = showing ? 'Show' : 'Hide';
+        }
+
+        function copyCredential(docId, field) {
+            const ord = globalOrdersCache.find(o => o.id === docId);
+            if (!ord || !ord[field]) return;
+            navigator.clipboard.writeText(String(ord[field]))
+                .then(() => alert('Copy হয়েছে।'))
+                .catch(() => alert('Copy করা যায়নি। Show চেপে manually copy করুন।'));
+        }
+
+        function deleteOrderCredentials(docId) {
+            if (!confirm('এই অর্ডারের password ও backup code মুছে ফেলবেন? ডেলিভারি শেষ হলে এটা করা উচিত।')) return;
+            db.collection('orders').doc(docId).update({
+                accountPassword: firebase.firestore.FieldValue.delete(),
+                accountBackupCode: firebase.firestore.FieldValue.delete()
+            }).then(() => alert('Password/backup মুছে ফেলা হয়েছে।'))
+              .catch(err => alert('মুছতে সমস্যা হয়েছে: ' + err.message));
+        }
+
         function renderFullOrdersTable(orders) {
             const tbody = document.getElementById('fullOrdersTbody');
             if (!orders.length) {
@@ -847,7 +894,7 @@
                     <tr class="hover:bg-slate-50 border-b border-slate-100">
                         <td class="p-3.5 font-mono font-bold text-purple-700">#${escapeHtml(ord.orderId || ord.id)}</td>
                         <td class="p-3.5">${escapeHtml(ord.customerName || 'N/A')}<br><span class="text-[10px] text-slate-500 font-mono">${escapeHtml(ord.customerEmail || '')}</span></td>
-                        <td class="p-3.5"><b>${escapeHtml(cleanDisplayName(ord.packageName || 'N/A'))}</b><br><span class="text-[10px] text-brand-600 font-bold">${escapeHtml(cleanDisplayName(ord.game || ''))}</span><br><span class="text-[10px] text-slate-500 font-mono">${ord.playerUID ? 'UID: ' + escapeHtml(ord.playerUID) : 'Account: ' + escapeHtml(ord.accountEmail || 'N/A')}${ord.customerWhatsApp ? '<br>WhatsApp: ' + escapeHtml(ord.customerWhatsApp) : ''}</span></td>
+                        <td class="p-3.5"><b>${escapeHtml(cleanDisplayName(ord.packageName || 'N/A'))}</b><br><span class="text-[10px] text-brand-600 font-bold">${escapeHtml(cleanDisplayName(ord.game || ''))}</span><br><span class="text-[10px] text-slate-500 font-mono">${ord.playerUID ? 'UID: ' + escapeHtml(ord.playerUID) : 'Account: ' + escapeHtml(ord.accountEmail || 'N/A')}${ord.customerWhatsApp ? '<br>WhatsApp: ' + escapeHtml(ord.customerWhatsApp) : ''}</span>${credentialHtml(ord)}</td>
                         <td class="p-3.5 font-mono">৳${escapeHtml(ord.price ?? 0)}<br><span class="text-[10px] text-slate-400">TrxID: ${escapeHtml(ord.transactionId || 'N/A')}</span></td>
                         <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">${escapeHtml(ord.status || 'Pending')}</span></td>
                         <td class="p-3.5 text-center">
@@ -864,8 +911,16 @@
         }
 
         function updateOrderStatus(docId, newStatus) {
-            if (newStatus === 'Cancelled' && !confirm('এই অর্ডারটি বাতিল হিসেবে চিহ্নিত করবেন?')) { fetchOrdersRealtime(); return; }
-            db.collection('orders').doc(docId).update({ status: newStatus }).catch(err => alert('স্ট্যাটাস আপডেট হয়নি: ' + err.message));
+            const ord = globalOrdersCache.find(o => o.id === docId);
+            const hasCred = !!(ord && (ord.accountPassword || ord.accountBackupCode));
+            if (newStatus === 'Cancelled' && !confirm('এই অর্ডারটি বাতিল হিসেবে চিহ্নিত করবেন?')) { renderFullOrdersTable(globalOrdersCache); return; }
+            const update = { status: newStatus };
+            if ((newStatus === 'Completed' || newStatus === 'Cancelled') && hasCred) {
+                if (!confirm('স্ট্যাটাস ' + newStatus + ' করলে এই অর্ডারের password ও backup code অটোমেটিক মুছে যাবে। ঠিক আছে?')) { renderFullOrdersTable(globalOrdersCache); return; }
+                update.accountPassword = firebase.firestore.FieldValue.delete();
+                update.accountBackupCode = firebase.firestore.FieldValue.delete();
+            }
+            db.collection('orders').doc(docId).update(update).catch(err => alert('স্ট্যাটাস আপডেট হয়নি: ' + err.message));
         }
 
         // GAME CATEGORY MANAGEMENT

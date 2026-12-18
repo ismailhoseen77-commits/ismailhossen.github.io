@@ -1,7 +1,7 @@
 # Security Setup — Mihadx.pro.bd
 
 Phone diyei kora jabe. Ekta ekta kore step follow koro.
-**Do these owner steps before merging the pull request.** Code theke secret sorano hoyeche, kintu purono secret Git history ar live site-e ekhono ache — tai rotation na korle secret safe hobe na.
+**Owner steps ekhono baki ache — jototaratari sombhob kore felo.** Code theke secret sorano hoyeche, kintu purono secret Git history-te ekhono ache — tai rotation na korle secret safe hobe na.
 
 ## 1) Rotate / cancel the 3 exposed secrets (sobcheye age)
 
@@ -44,14 +44,20 @@ Rules ja kore:
 - Games/packages/banners/notice/payment settings: sobai porte parbe, sudhu admin bodlate parbe.
 - Customer sudhu nijer order banate/dekhte parbe.
 - Orders/users/settings: sudhu admin.
-- Notun order-e `accountPassword`, backup code, password, OTP field thakle order reject hobe.
+- Notun order-e `accountPassword`/`accountBackupCode` thakte parbe (delivery-r jonno), kintu size limit ache; alada `password`/OTP field thakle reject hobe. Order sudhu admin ba oi customer porte parbe — onno keu password dekhte parbe na.
 - Baki sob collection bondho (deny).
 
 Future-e aro bhalo: admin account-e Firebase **custom claim `admin: true`** set kora (server/Admin SDK lage). Rules-e setao support kora ache.
 
-## 3) Delete old plaintext game passwords
+## 3) Customer password/backup code — nirapod bebostha
 
-Website ekhon ar password ney na. Kintu purono order-e thakte pare.
+Delivery-r jonno checkout-e password/backup code neya hoy, tobe:
+- Password/backup **Telegram/WhatsApp message-e jay na**, sudhu Firestore order-e thake.
+- Admin panel-e password/backup **lukano (••••)** thake; Show/Copy chaple tobei dekha jay.
+- Order **Completed/Cancelled** korle password/backup **auto muche jay**. Chaile ageo **Delete password/backup** button diye muchte paro.
+- Customer-ke bolo delivery shesh hole password change kore nite, OTP kauke na dite.
+
+Purono order-er password-o muchte hobe:
 
 1. Firebase Console → **Firestore Database → Data → orders** collection kholo.
 2. Prottek purono order document khule dekho: `accountPassword` ba `accountBackupCode` field ache kina.
@@ -65,7 +71,7 @@ Website ekhon ar password ney na. Kintu purono order-e thakte pare.
 - **AI chat** → ekhon local FAQ support (order/payment/delivery/password safety). Kono API key lage na. Direct help-er jonno WhatsApp/Telegram support link ache.
 - **Telegram order notification (browser theke)** → bondho. Order Firestore-e save hoy, customer success screen theke Order ID WhatsApp support-e pathay.
 - **Admin image upload (ImgBB)** → bondho. Admin-e ekhon **https image URL** paste korte hoy (game logo, package icon, banner).
-- **Checkout password/backup code field** → sorano hoyeche. Customer sudhu Player UID ba Account Email/Username dey. Screen-e warning ache: password/OTP kauke debe na.
+- **Checkout password/backup code** → delivery-r jonno ache, kintu admin-e masked, Completed hole auto-delete, ar kono notification-e jay na. Screen-e warning ache: OTP kauke debe na, delivery-r por password change koro.
 
 ## 5) Feature gulo nirapod bhabe ferot anle
 
@@ -77,11 +83,11 @@ AI chat, Telegram notification, ba image upload abar chaile:
 
 **Kokhonoi API key, bot token, ba password website-er HTML/JS code-e bosabe na.** GitHub public repo mane sobai dekhte pare.
 
-## Merge korar age checklist
+## Owner checklist (baki kaj)
 
 - [ ] OpenRouter purono key delete/revoke
 - [ ] Telegram bot token revoke
 - [ ] ImgBB purono key delete/regenerate
 - [ ] Firestore rules publish + non-admin test
-- [ ] Purono order theke `accountPassword` / backup code field delete
-- [ ] Tarpor pull request merge
+- [ ] Purono/completed order theke `accountPassword` / backup code field delete
+- [ ] Payment method ager motoi: checkout-e sudhu bKash/Nagad

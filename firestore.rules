@@ -31,16 +31,18 @@ service cloud.firestore {
                'orderId', 'userId', 'customerName', 'customerEmail', 'game',
                'packageName', 'price', 'paymentMethod', 'transactionId',
                'status', 'createdAt', 'orderTime', 'customerWhatsApp',
-               'playerUID', 'accountEmail'
+               'playerUID', 'accountEmail', 'accountPassword', 'accountBackupCode'
              ])
         && d.keys().hasAll([
                'orderId', 'userId', 'customerName', 'customerEmail', 'game',
                'packageName', 'price', 'paymentMethod', 'transactionId',
                'status', 'createdAt', 'orderTime'
              ])
-        // Never store game credentials. These fields are banned in new orders.
-        && !('accountPassword' in d)
-        && !('accountBackupCode' in d)
+        // Fulfilment credentials are allowed only as accountPassword /
+        // accountBackupCode (owner decision). Orders are readable only by
+        // the admin or the owning customer (see match below), admin view
+        // masks them, and they are wiped on Completed/Cancelled.
+        // Generic password/OTP fields stay banned.
         && !('password' in d)
         && !('otp' in d)
         && d.userId == request.auth.uid
@@ -57,7 +59,9 @@ service cloud.firestore {
         && d.orderTime is string && d.orderTime.size() <= 100
         && (!('customerWhatsApp' in d) || (d.customerWhatsApp is string && d.customerWhatsApp.size() <= 32))
         && (!('playerUID' in d) || (d.playerUID is string && d.playerUID.size() <= 64))
-        && (!('accountEmail' in d) || (d.accountEmail is string && d.accountEmail.size() <= 200));
+        && (!('accountEmail' in d) || (d.accountEmail is string && d.accountEmail.size() <= 200))
+        && (!('accountPassword' in d) || (d.accountPassword is string && d.accountPassword.size() >= 1 && d.accountPassword.size() <= 128))
+        && (!('accountBackupCode' in d) || (d.accountBackupCode is string && d.accountBackupCode.size() >= 1 && d.accountBackupCode.size() <= 256));
     }
 
     // Storefront catalog: everyone may read, only admin may change.
@@ -112,8 +116,9 @@ service cloud.firestore {
     }
 
     // Orders: customer creates/reads only own orders; admin manages all.
-    // Admin update/delete also allows removing old plaintext credential
-    // fields from historical orders.
+    // This is what protects accountPassword/accountBackupCode: no other
+    // customer or guest can read an order. Admin update also wipes the
+    // credential fields after delivery (Completed/Cancelled or manual).
     match /orders/{orderId} {
       allow create: if signedIn() && validNewOrder();
       allow get: if isAdmin() || isOwner(resource.data.userId);

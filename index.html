@@ -472,8 +472,8 @@
                 </div>
                 <div class="space-y-2">
                     <h3 class="text-xs font-black uppercase tracking-wider text-white" data-key="footerPayment">পেমেন্ট</h3>
-                    <p class="text-xs leading-relaxed text-slate-300"><span class="font-bold text-pink-300">bKash</span> • <span class="font-bold text-orange-300">Nagad</span> • <span class="font-bold text-purple-300">Rocket</span></p>
-                    <p class="text-[11px] leading-relaxed text-slate-400" data-key="footerPaymentNote">চেকআউটে বর্তমানে bKash ও Nagad অপশন দেখানো হয়; অন্য মাধ্যমে পেমেন্টের আগে সাপোর্টে নিশ্চিত করুন।</p>
+                    <p class="text-xs leading-relaxed text-slate-300"><span class="font-bold text-pink-300">bKash</span> • <span class="font-bold text-orange-300">Nagad</span></p>
+                    <p class="text-[11px] leading-relaxed text-slate-400" data-key="footerPaymentNote">চেকআউটে bKash ও Nagad দিয়ে পেমেন্ট করা যায়।</p>
                 </div>
             </div>
             <div class="border-t border-slate-800 pt-4 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-[11px] text-slate-400">
@@ -785,7 +785,7 @@
                 footerDesc: "বিশ্বস্ত গেমিং টপ-আপ শপ — eFootball coins, Player+ packs ও Free Fire diamonds।",
                 footerSupport: "সাপোর্ট",
                 footerPayment: "পেমেন্ট",
-                footerPaymentNote: "চেকআউটে বর্তমানে bKash ও Nagad অপশন দেখানো হয়; অন্য মাধ্যমে পেমেন্টের আগে সাপোর্টে নিশ্চিত করুন।",
+                footerPaymentNote: "চেকআউটে bKash ও Nagad দিয়ে পেমেন্ট করা যায়।",
                 footerResponsible: "নিজের টাকায়, দায়িত্বশীলভাবে অর্ডার করুন।",
                 whyUsTitle: "কেন আমাদের থেকে টপ-আপ করবেন?",
                 trust1Title: "১০০% নিরাপদ",
@@ -856,7 +856,11 @@
                 waNumberPlaceholder: "017XXXXXXXX",
                 accEmailLabel: "Account Email / Username",
                 accEmailPlaceholder: "আপনার ইমেইল দিন",
-                accSafeNote: "নিরাপত্তার জন্য এখানে পাসওয়ার্ড, OTP বা ব্যাকআপ কোড দেবেন না। অর্ডারের পর প্রয়োজন হলে শুধু আমাদের অফিসিয়াল WhatsApp সাপোর্ট থেকে যোগাযোগ করা হবে। অন্য কাউকে পাসওয়ার্ড/OTP দেবেন না।",
+                accPassLabel: "Password",
+                accPassPlaceholder: "পাসওয়ার্ড দিন",
+                accCodeLabel: "Backup Code / Security Code",
+                accCodePlaceholder: "ব্যাকআপ কোড দিন (থাকলে)",
+                accSafeNote: "শুধু এই অফিসিয়াল ওয়েবসাইটেই পাসওয়ার্ড/ব্যাকআপ কোড দিন। OTP কাউকে দেবেন না। ডেলিভারি শেষ হলে পাসওয়ার্ড বদলে নেওয়ার পরামর্শ দেওয়া হয়।",
                 gameLabel: "গেম:",
                 noPackagesAvailable: "এই গেমের জন্য কোনো প্যাকেজ উপলব্ধ নেই।",
                 noGamesAdded: "কোনো গেম যুক্ত করা হয়নি।",
@@ -882,7 +886,7 @@
                 footerDesc: "Trusted gaming top-up shop — eFootball coins, Player+ packs and Free Fire diamonds.",
                 footerSupport: "Support",
                 footerPayment: "Payment",
-                footerPaymentNote: "Checkout currently shows bKash and Nagad; please confirm with support before paying by another method.",
+                footerPaymentNote: "Pay at checkout with bKash or Nagad.",
                 footerResponsible: "Order responsibly with your own money.",
                 whyUsTitle: "WHY CHOOSE US?",
                 trust1Title: "100% Safe",
@@ -953,7 +957,11 @@
                 waNumberPlaceholder: "017XXXXXXXX",
                 accEmailLabel: "Account Email / Username",
                 accEmailPlaceholder: "Enter your account email",
-                accSafeNote: "For your safety, do not enter your password, OTP, or backup code here. After ordering, only our official WhatsApp support will contact you if needed. Never share your password/OTP with anyone else.",
+                accPassLabel: "Password",
+                accPassPlaceholder: "Enter your password",
+                accCodeLabel: "Backup Code / Security Code",
+                accCodePlaceholder: "Enter backup code (if any)",
+                accSafeNote: "Only enter your password/backup code on this official website. Never share your OTP with anyone. We recommend changing your password after delivery.",
                 gameLabel: "Game:",
                 noPackagesAvailable: "No packages available for this game.",
                 noGamesAdded: "No games added yet.",
@@ -1074,7 +1082,7 @@
             const bn = currentLang === 'BN';
             let replyText;
             if (/password|otp|পাসওয়ার্ড|পাসওয়ার্ড/.test(q)) {
-                replyText = bn ? 'নিরাপত্তার জন্য ওয়েবসাইটে কখনো পাসওয়ার্ড, OTP বা ব্যাকআপ কোড দেবেন না। প্রয়োজন হলে শুধু অফিসিয়াল WhatsApp সাপোর্ট থেকে যোগাযোগ করা হবে।' : 'For your safety, never enter your password, OTP, or backup code on the website. If needed, only official WhatsApp support will contact you.';
+                replyText = bn ? 'পাসওয়ার্ড/ব্যাকআপ কোড শুধু এই অফিসিয়াল ওয়েবসাইটের চেকআউটে দিন। OTP কাউকে দেবেন না। ডেলিভারি শেষ হলে পাসওয়ার্ড বদলে নিন।' : 'Enter your password/backup code only at checkout on this official website. Never share your OTP with anyone. Change your password after delivery.';
             } else if (/price|dam|দাম|কত/.test(q)) {
                 replyText = bn ? 'সব প্যাকেজের দাম গেম ক্যাটাগরিতে দেওয়া আছে। গেম সিলেক্ট করলেই প্যাকেজ ও দাম দেখতে পাবেন।' : 'All package prices are shown inside each game category. Select a game to see packages and prices.';
             } else if (/time|delivery|ডেলিভারি|সময়|সময়|কখন/.test(q)) {
@@ -1082,7 +1090,7 @@
             } else if (/pay|bkash|nagad|পেমেন্ট|বিকাশ|নগদ|trx/.test(q)) {
                 replyText = bn ? 'চেকআউটে bKash/Nagad নম্বরে Send Money করে সঠিক TrxID সাবমিট করুন। তারপর Order ID WhatsApp সাপোর্টে পাঠান।' : 'Send money to the bKash/Nagad number shown at checkout, submit the correct TrxID, then send your Order ID to WhatsApp support.';
             } else if (/order|অর্ডার|uid/.test(q)) {
-                replyText = bn ? 'গেম সিলেক্ট করুন, প্যাকেজ বাছুন, Player UID বা Account Email/Username দিন, পেমেন্ট করে TrxID সাবমিট করুন। পাসওয়ার্ড দেবেন না।' : 'Select a game and package, enter Player UID or Account Email/Username, pay, and submit the TrxID. Do not enter any password.';
+                replyText = bn ? 'গেম সিলেক্ট করুন, প্যাকেজ বাছুন, Player UID অথবা Account Email/Username, Password ও Backup Code দিন, পেমেন্ট করে TrxID সাবমিট করুন।' : 'Select a game and package, enter Player UID or Account Email/Username, Password and Backup Code, pay, and submit the TrxID.';
             } else {
                 replyText = bn ? 'ধন্যবাদ! এই বিষয়ে সরাসরি সাহায্যের জন্য WhatsApp বা Telegram সাপোর্টে মেসেজ করুন। অর্ডার থাকলে Order ID টি পাঠাবেন।' : 'Thanks! For direct help with this, message WhatsApp or Telegram support. If you have an order, please send the Order ID.';
             }
@@ -1482,6 +1490,14 @@
                         <label class="text-xs font-bold text-slate-700 dark:text-slate-300">${langData.accEmailLabel}</label>
                         <input type="text" id="accountEmailInput" autocomplete="off" required placeholder="${langData.accEmailPlaceholder}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-brand-500">
                     </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">${langData.accPassLabel}</label>
+                        <input type="password" id="accountPasswordInput" autocomplete="new-password" maxlength="128" required placeholder="${langData.accPassPlaceholder}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">${langData.accCodeLabel}</label>
+                        <input type="password" id="accountBackupCodeInput" autocomplete="off" maxlength="256" placeholder="${langData.accCodePlaceholder}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-brand-500">
+                    </div>
                     <div class="bg-amber-50 dark:bg-slate-800 border border-amber-200 dark:border-slate-700 text-amber-800 dark:text-amber-200 rounded-xl p-3 text-[11px] leading-relaxed">${langData.accSafeNote}</div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-700 dark:text-slate-300">${langData.waNumberLabel}</label>
@@ -1511,6 +1527,18 @@
             const uidInput = document.getElementById('playerUIDInput');
             if (uidInput && !uidInput.value.trim()) {
                 alert(currentLang === 'BN' ? "অনুগ্রহ করে আপনার Player UID লিখুন!" : "Please enter your Player UID!");
+                return;
+            }
+
+            const accEmailInput = document.getElementById('accountEmailInput');
+            if (accEmailInput && !accEmailInput.value.trim()) {
+                alert(currentLang === 'BN' ? "অনুগ্রহ করে Account Email / Username লিখুন!" : "Please enter your Account Email / Username!");
+                return;
+            }
+
+            const accPassInput = document.getElementById('accountPasswordInput');
+            if (accPassInput && !accPassInput.value.trim()) {
+                alert(currentLang === 'BN' ? "অনুগ্রহ করে আপনার Password লিখুন!" : "Please enter your Password!");
                 return;
             }
 
@@ -1595,6 +1623,14 @@
                 const accEmailInput = document.getElementById('accountEmailInput');
                 if (accEmailInput) payload.accountEmail = accEmailInput.value.trim();
 
+                // Credentials go only into the Firestore order (admin/owner rules).
+                // Never add them to WhatsApp/Telegram text or console logs.
+                const accPassInput = document.getElementById('accountPasswordInput');
+                if (accPassInput && accPassInput.value) payload.accountPassword = accPassInput.value;
+
+                const accCodeInput = document.getElementById('accountBackupCodeInput');
+                if (accCodeInput && accCodeInput.value.trim()) payload.accountBackupCode = accCodeInput.value.trim();
+
                 await db.collection('orders').add(payload);
                 // SECURITY: Browser-side Telegram notification removed (bot token must not be in client code).
                 // Customer sends Order ID to official WhatsApp support from the success screen.
@@ -1604,6 +1640,10 @@
                 document.getElementById('whatsappRedirectBtn').href = 'https://wa.me/8801576502490?text=' + encodeURIComponent(waText);
                 document.getElementById('successOrderId').innerText = '#' + orderId;
 
+                const passEl = document.getElementById('accountPasswordInput');
+                if (passEl) passEl.value = '';
+                const codeEl = document.getElementById('accountBackupCodeInput');
+                if (codeEl) codeEl.value = '';
                 closeModal('checkoutModal');
                 document.getElementById('orderSuccessModal').classList.remove('hidden');
             } catch (err) {
