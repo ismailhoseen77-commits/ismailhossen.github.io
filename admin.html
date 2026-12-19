@@ -64,6 +64,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
 
@@ -373,6 +374,23 @@
                                 <label class="text-xs font-bold text-slate-700">নোটিশ টেক্সট</label>
                                 <textarea id="noticeTextInput" rows="3" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:border-brand-500"></textarea>
                             </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-700">নোটিশের ছবি (ঐচ্ছিক)</label>
+
+                    <div class="space-y-2 border border-dashed border-purple-300 bg-purple-50/60 p-3 rounded-2xl">
+                        <label for="noticeFileInput" class="w-full min-h-[52px] purple-gradient text-white text-sm font-bold rounded-2xl flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+                            <i class="fa-solid fa-image"></i> গ্যালারি থেকে ছবি বাছুন
+                        </label>
+                        <input type="file" id="noticeFileInput" accept="image/*" class="hidden" onchange="handleGalleryPick('notice', this)">
+                        <img id="noticePreview" alt="Notice preview" class="hidden w-full max-h-40 object-contain rounded-xl bg-white border border-slate-200">
+                        <div class="flex items-center justify-between gap-2">
+                            <p id="noticeStatus" class="text-[11px] text-slate-600">ফোনের গ্যালারি থেকে সরাসরি ছবি দেওয়া যাবে, লিংক লাগবে না।</p>
+                            <button type="button" id="noticeClearBtn" onclick="clearGalleryPick('notice')" class="hidden shrink-0 min-h-[44px] px-3 text-[11px] font-bold text-red-600 bg-red-50 rounded-xl">ছবি বাদ দিন</button>
+                        </div>
+                    </div>
+                                <label class="text-[11px] font-bold text-slate-500 block pt-1">অথবা ছবির লিংক দিন (ঐচ্ছিক)</label>
+                                <input type="url" id="noticeUrlInput" placeholder="https://example.com/notice.png" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
+                            </div>
                             <button type="submit" class="purple-gradient text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow">
                                 Save Notice
                             </button>
@@ -433,9 +451,21 @@
                     </select>
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-700">গেম লোগো ছবির লিংক (Image URL)</label>
-                    <input type="url" id="gameLogoUrlInput" required placeholder="https://example.com/logo.png" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
-                    <p class="text-[10px] text-slate-500">নিরাপত্তার জন্য ব্রাউজার থেকে সরাসরি আপলোড বন্ধ। ছবি আগে বিশ্বস্ত জায়গায় রেখে তার https লিংক দিন।</p>
+                    <label class="text-xs font-bold text-slate-700">গেম লোগো ছবি</label>
+
+                    <div class="space-y-2 border border-dashed border-purple-300 bg-purple-50/60 p-3 rounded-2xl">
+                        <label for="gameFileInput" class="w-full min-h-[52px] purple-gradient text-white text-sm font-bold rounded-2xl flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+                            <i class="fa-solid fa-image"></i> গ্যালারি থেকে ছবি বাছুন
+                        </label>
+                        <input type="file" id="gameFileInput" accept="image/*" class="hidden" onchange="handleGalleryPick('game', this)">
+                        <img id="gamePreview" alt="Game logo preview" class="hidden w-full max-h-40 object-contain rounded-xl bg-white border border-slate-200">
+                        <div class="flex items-center justify-between gap-2">
+                            <p id="gameStatus" class="text-[11px] text-slate-600">ফোনের গ্যালারি থেকে সরাসরি ছবি দেওয়া যাবে, লিংক লাগবে না।</p>
+                            <button type="button" id="gameClearBtn" onclick="clearGalleryPick('game')" class="hidden shrink-0 min-h-[44px] px-3 text-[11px] font-bold text-red-600 bg-red-50 rounded-xl">ছবি বাদ দিন</button>
+                        </div>
+                    </div>
+                    <label class="text-[11px] font-bold text-slate-500 block pt-1">অথবা ছবির লিংক দিন</label>
+                    <input type="url" id="gameLogoUrlInput" placeholder="https://example.com/logo.png" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
                 </div>
                 <button type="submit" id="saveGameBtn" class="w-full purple-gradient text-white py-3 rounded-2xl font-bold text-xs shadow-md">
                     গেম সেভ করুন
@@ -471,7 +501,20 @@
                     </div>
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-700">প্যাকেজ আইকন/ছবির লিংক (Image URL, optional)</label>
+                    <label class="text-xs font-bold text-slate-700">প্যাকেজ আইকন/ছবি (ঐচ্ছিক)</label>
+
+                    <div class="space-y-2 border border-dashed border-purple-300 bg-purple-50/60 p-3 rounded-2xl">
+                        <label for="pkgFileInput" class="w-full min-h-[52px] purple-gradient text-white text-sm font-bold rounded-2xl flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+                            <i class="fa-solid fa-image"></i> গ্যালারি থেকে ছবি বাছুন
+                        </label>
+                        <input type="file" id="pkgFileInput" accept="image/*" class="hidden" onchange="handleGalleryPick('pkg', this)">
+                        <img id="pkgPreview" alt="Package preview" class="hidden w-full max-h-40 object-contain rounded-xl bg-white border border-slate-200">
+                        <div class="flex items-center justify-between gap-2">
+                            <p id="pkgStatus" class="text-[11px] text-slate-600">ফোনের গ্যালারি থেকে সরাসরি ছবি দেওয়া যাবে, লিংক লাগবে না।</p>
+                            <button type="button" id="pkgClearBtn" onclick="clearGalleryPick('pkg')" class="hidden shrink-0 min-h-[44px] px-3 text-[11px] font-bold text-red-600 bg-red-50 rounded-xl">ছবি বাদ দিন</button>
+                        </div>
+                    </div>
+                    <label class="text-[11px] font-bold text-slate-500 block pt-1">অথবা ছবির লিংক দিন (ঐচ্ছিক)</label>
                     <input type="url" id="pkgIconUrlInput" placeholder="https://example.com/icon.png" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
                 </div>
                 
@@ -490,10 +533,22 @@
             </button>
             <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">নতুন ব্যানার যোগ করুন</h3>
             <form onsubmit="handleBannerFormSubmit(event)" class="space-y-4">
-                <div class="space-y-1 border border-dashed border-purple-200 bg-purple-50/50 p-3 rounded-2xl">
-                    <label class="text-xs font-bold text-purple-900 block">Banner Image URL</label>
-                    <input type="url" id="bannerUrlInput" required placeholder="https://example.com/banner.png" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
-                    <p class="text-[10px] text-slate-500 mt-1">নিরাপত্তার জন্য ব্রাউজার থেকে সরাসরি আপলোড বন্ধ। ছবির https লিংক দিন।</p>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-purple-900 block">ব্যানারের ছবি</label>
+
+                    <div class="space-y-2 border border-dashed border-purple-300 bg-purple-50/60 p-3 rounded-2xl">
+                        <label for="bannerFileInput" class="w-full min-h-[52px] purple-gradient text-white text-sm font-bold rounded-2xl flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+                            <i class="fa-solid fa-image"></i> গ্যালারি থেকে ছবি বাছুন
+                        </label>
+                        <input type="file" id="bannerFileInput" accept="image/*" class="hidden" onchange="handleGalleryPick('banner', this)">
+                        <img id="bannerPreview" alt="Banner preview" class="hidden w-full max-h-40 object-contain rounded-xl bg-white border border-slate-200">
+                        <div class="flex items-center justify-between gap-2">
+                            <p id="bannerStatus" class="text-[11px] text-slate-600">ফোনের গ্যালারি থেকে সরাসরি ছবি দেওয়া যাবে, লিংক লাগবে না।</p>
+                            <button type="button" id="bannerClearBtn" onclick="clearGalleryPick('banner')" class="hidden shrink-0 min-h-[44px] px-3 text-[11px] font-bold text-red-600 bg-red-50 rounded-xl">ছবি বাদ দিন</button>
+                        </div>
+                    </div>
+                    <label class="text-[11px] font-bold text-slate-500 block pt-1">অথবা ছবির লিংক দিন</label>
+                    <input type="url" id="bannerUrlInput" placeholder="https://example.com/banner.png" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500">
                 </div>
                 <button type="submit" id="saveBannerBtn" class="w-full purple-gradient text-white py-3 rounded-2xl font-bold text-xs shadow-md">
                     সেভ করুন
@@ -523,8 +578,8 @@
         const googleProvider = new firebase.auth.GoogleAuthProvider();
 
         const AUTHORIZED_ADMIN_EMAIL = "ismailhoseen77@gmail.com";
-        // SECURITY: No image-upload API key in browser code. Admins paste an https image URL.
-        // TODO(serverless): Restore direct upload only through a trusted server that holds the key.
+        // Gallery upload uses Firebase Storage (admin Google login + storage.rules),
+        // with a compressed data-URL fallback in Firestore. No API key/secret in code.
 
         let currentAdminUser = null;
         function escapeHtml(value) {
@@ -532,6 +587,8 @@
         }
         function safeImageUrl(value) {
             const url = String(value ?? '').trim();
+            if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(url)) return url.length <= 950000 ? url : '';
+            if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^https?:/i.test(url)) return '';
             return (/^(https?:)?\/\//i.test(url) || /^[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url)) ? url : '';
         }
         function cleanDisplayName(value) {
@@ -545,6 +602,132 @@
             const url = safeImageUrl(value);
             if (required && !/^https:\/\//i.test(url)) throw new Error('সঠিক https ছবির লিংক দিন।');
             if (url && !/^https:\/\//i.test(url) && !/^[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url)) throw new Error('সঠিক ছবির লিংক দিন।');
+            return url;
+        }
+
+        // ---- Gallery image upload (Firebase Storage + compressed fallback) ----
+        const GALLERY_LIMITS = {
+            banner: { maxWidth: 1280, maxChars: 700000, folder: 'banners' },
+            notice: { maxWidth: 1280, maxChars: 700000, folder: 'notices' },
+            game:   { maxWidth: 512,  maxChars: 350000, folder: 'games' },
+            pkg:    { maxWidth: 512,  maxChars: 350000, folder: 'packages' }
+        };
+        const pendingGalleryImages = {};   // key -> { blob, dataUrl, name }
+        let noticeImageCleared = false;
+        let currentNoticeImageUrl = '';
+
+        function galleryStatus(key, msg) {
+            const el = document.getElementById(key + 'Status');
+            if (el) el.innerText = msg;
+        }
+
+        async function compressGalleryImage(file, limits) {
+            let bitmap = null;
+            try {
+                bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            } catch (e) {
+                bitmap = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    const objUrl = URL.createObjectURL(file);
+                    img.onload = () => { URL.revokeObjectURL(objUrl); resolve(img); };
+                    img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error('ছবিটা পড়া যাচ্ছে না। অন্য ছবি বাছুন।')); };
+                    img.src = objUrl;
+                });
+            }
+            const srcW = bitmap.width, srcH = bitmap.height;
+            if (!srcW || !srcH) throw new Error('ছবিটা পড়া যাচ্ছে না। অন্য ছবি বাছুন।');
+            let scale = Math.min(1, limits.maxWidth / srcW);
+            let dataUrl = '';
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const w = Math.max(1, Math.round(srcW * scale));
+                const h = Math.max(1, Math.round(srcH * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(bitmap, 0, 0, w, h);   // re-encode strips EXIF/location
+                const quality = Math.max(0.45, 0.82 - attempt * 0.07);
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                if (dataUrl.length <= limits.maxChars) break;
+                scale *= 0.8;
+            }
+            if (bitmap.close) bitmap.close();
+            if (dataUrl.length > limits.maxChars) throw new Error('ছবিটা অনেক বড়, ছোট করা যাচ্ছে না। ছোট সাইজের ছবি বাছুন।');
+            const blob = await (await fetch(dataUrl)).blob();
+            return { blob, dataUrl };
+        }
+
+        async function handleGalleryPick(key, input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            try {
+                if (!/^image\//.test(file.type || '')) throw new Error('শুধু ছবি বাছুন (JPG/PNG)।');
+                if (file.size > 10 * 1024 * 1024) throw new Error('ছবিটা ১০MB-এর বেশি বড়। ছোট ছবি বাছুন।');
+                galleryStatus(key, 'ছবি তৈরি হচ্ছে...');
+                const { blob, dataUrl } = await compressGalleryImage(file, GALLERY_LIMITS[key]);
+                pendingGalleryImages[key] = { blob, dataUrl, name: file.name || 'image.jpg' };
+                if (key === 'notice') noticeImageCleared = false;
+                const preview = document.getElementById(key + 'Preview');
+                if (preview) { preview.src = dataUrl; preview.classList.remove('hidden'); }
+                document.getElementById(key + 'ClearBtn')?.classList.remove('hidden');
+                galleryStatus(key, 'ছবি বাছা হয়েছে ✓ এখন সেভ বাটনে চাপ দিন।');
+            } catch (err) {
+                delete pendingGalleryImages[key];
+                input.value = '';
+                galleryStatus(key, err.message || 'ছবি নেওয়া যায়নি। আবার চেষ্টা করুন।');
+                alert(err.message || 'ছবি নেওয়া যায়নি। আবার চেষ্টা করুন।');
+            }
+        }
+
+        function clearGalleryPick(key) {
+            delete pendingGalleryImages[key];
+            const input = document.getElementById(key + 'FileInput');
+            if (input) input.value = '';
+            const preview = document.getElementById(key + 'Preview');
+            if (preview) { preview.removeAttribute('src'); preview.classList.add('hidden'); }
+            document.getElementById(key + 'ClearBtn')?.classList.add('hidden');
+            if (key === 'notice') noticeImageCleared = true;
+            galleryStatus(key, 'ছবি বাদ দেওয়া হয়েছে।');
+        }
+
+        function resetGalleryPick(key) {
+            delete pendingGalleryImages[key];
+            const input = document.getElementById(key + 'FileInput');
+            if (input) input.value = '';
+            const preview = document.getElementById(key + 'Preview');
+            if (preview) { preview.removeAttribute('src'); preview.classList.add('hidden'); }
+            document.getElementById(key + 'ClearBtn')?.classList.add('hidden');
+            galleryStatus(key, 'ফোনের গ্যালারি থেকে সরাসরি ছবি দেওয়া যাবে, লিংক লাগবে না।');
+        }
+
+        // Returns imageUrl to save: Storage URL if upload works, else compressed
+        // data URL, else the pasted https link. Throws Bangla error if required+empty.
+        async function resolveGalleryImage(key, urlInputValue, required) {
+            const pending = pendingGalleryImages[key];
+            if (pending) {
+                galleryStatus(key, 'ছবি আপলোড হচ্ছে...');
+                try {
+                    if (!firebase.storage) throw new Error('storage-sdk-missing');
+                    const path = GALLERY_LIMITS[key].folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+                    const ref = firebase.storage().ref(path);
+                    const upload = ref.put(pending.blob, { contentType: 'image/jpeg' });
+                    const snapshot = await Promise.race([
+                        upload,
+                        new Promise((_, reject) => setTimeout(() => reject(new Error('storage-timeout')), 20000))
+                    ]);
+                    const downloadUrl = await snapshot.ref.getDownloadURL();
+                    galleryStatus(key, 'ছবি আপলোড হয়েছে ✓');
+                    return downloadUrl;
+                } catch (err) {
+                    // Storage not enabled / rules not published yet: keep working
+                    // by saving the compressed image directly with the document.
+                    galleryStatus(key, 'ছবি সেভ হচ্ছে...');
+                    return pending.dataUrl;
+                }
+            }
+            const url = validatedImageUrl(String(urlInputValue || '').trim(), false);
+            if (required && !/^https:\/\//i.test(url)) throw new Error('গ্যালারি থেকে ছবি বাছুন, অথবা সঠিক https ছবির লিংক দিন।');
             return url;
         }
 
@@ -655,6 +838,7 @@
             loadAdminUsers();
             loadAdminBanners();
             loadAdminSettings();
+            loadAdminNotice();
         }
 
         function loadAdminSettings() {
@@ -965,13 +1149,14 @@
             btn.innerText = "সেভ হচ্ছে...";
 
             try {
-                const logoUrl = validatedImageUrl(document.getElementById('gameLogoUrlInput').value.trim(), true);
+                const logoUrl = await resolveGalleryImage('game', document.getElementById('gameLogoUrlInput').value, true);
                 await db.collection('games').add({
                     name: document.getElementById('gameNameInput').value.trim(),
                     type: document.getElementById('gameTypeInput').value,
                     logoUrl: logoUrl,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
+                resetGalleryPick('game');
                 closeModal('gameModal');
             } catch (err) {
                 alert("গেম যোগ করতে সমস্যা হয়েছে: " + err.message);
@@ -1047,7 +1232,7 @@
             btn.innerText = "সেভ হচ্ছে...";
 
             try {
-                const imgUrl = validatedImageUrl(document.getElementById('pkgIconUrlInput').value.trim(), false);
+                const imgUrl = await resolveGalleryImage('pkg', document.getElementById('pkgIconUrlInput').value, false);
 
                 await db.collection('packages').add({
                     gameId: document.getElementById('pkgGameSelect').value,
@@ -1058,6 +1243,7 @@
                     available: true,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
+                resetGalleryPick('pkg');
                 closeModal('packageModal');
             } catch (err) {
                 alert("প্যাকেজ যোগ করতে সমস্যা হয়েছে: " + err.message);
@@ -1144,12 +1330,14 @@
             btn.disabled = true;
 
             try {
-                const imageUrl = validatedImageUrl(document.getElementById('bannerUrlInput').value.trim(), true);
+                const imageUrl = await resolveGalleryImage('banner', document.getElementById('bannerUrlInput').value, true);
                 await db.collection('banners').add({
                     imageUrl: imageUrl,
                     active: true,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
+                resetGalleryPick('banner');
+                document.getElementById('bannerUrlInput').value = '';
                 closeModal('bannerModal');
             } catch (err) {
                 alert("ব্যানার সেভ হতে সমস্যা হয়েছে: " + err.message);
@@ -1165,11 +1353,46 @@
         }
 
         // NOTICES
+        function loadAdminNotice() {
+            db.collection('notices').doc('current').onSnapshot((doc) => {
+                if (!doc.exists) return;
+                const data = doc.data() || {};
+                const textEl = document.getElementById('noticeTextInput');
+                if (textEl && document.activeElement !== textEl) textEl.value = data.text || '';
+                currentNoticeImageUrl = safeImageUrl(data.imageUrl) || '';
+                if (currentNoticeImageUrl && !pendingGalleryImages.notice) {
+                    const preview = document.getElementById('noticePreview');
+                    if (preview) { preview.src = currentNoticeImageUrl; preview.classList.remove('hidden'); }
+                    document.getElementById('noticeClearBtn')?.classList.remove('hidden');
+                    galleryStatus('notice', 'এখনকার নোটিশের ছবি এটা। বদলাতে গ্যালারি থেকে নতুন ছবি বাছুন।');
+                }
+            });
+        }
+
         async function saveNotice(e) {
             e.preventDefault();
             const text = document.getElementById('noticeTextInput').value.trim();
-            await db.collection('notices').doc('current').set({ text: text }, { merge: true });
-            alert("নোটিশ আপডেট হয়েছে!");
+            try {
+                let imageUrl;
+                if (pendingGalleryImages.notice || document.getElementById('noticeUrlInput').value.trim()) {
+                    imageUrl = await resolveGalleryImage('notice', document.getElementById('noticeUrlInput').value, false);
+                } else if (noticeImageCleared) {
+                    imageUrl = '';
+                } else {
+                    imageUrl = currentNoticeImageUrl;
+                }
+                await db.collection('notices').doc('current').set({ text: text, imageUrl: imageUrl }, { merge: true });
+                currentNoticeImageUrl = imageUrl;
+                noticeImageCleared = false;
+                delete pendingGalleryImages.notice;
+                const fileInput = document.getElementById('noticeFileInput');
+                if (fileInput) fileInput.value = '';
+                document.getElementById('noticeUrlInput').value = '';
+                galleryStatus('notice', imageUrl ? 'নোটিশের ছবি সেভ হয়েছে ✓' : 'নোটিশ সেভ হয়েছে ✓');
+                alert("নোটিশ আপডেট হয়েছে!");
+            } catch (err) {
+                alert("নোটিশ সেভ হয়নি: " + err.message + "\nলেখা মুছে যায়নি, আবার চেষ্টা করুন।");
+            }
         }
     </script>
 </body>

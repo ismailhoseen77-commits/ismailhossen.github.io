@@ -19,7 +19,7 @@ Phone diyei kora jabe. Ekta ekta kore step follow koro.
 ### ImgBB API key
 1. ImgBB account-e login koro.
 2. API / Settings theke purono key **delete/regenerate** koro.
-3. Notun key **admin.html-e bosabe na**. Admin panel-e ekhon image URL paste korte hoy.
+3. Notun key **admin.html-e bosabe na**. Admin panel-e ekhon gallery theke sorasori chobi upload kora jay (Firebase Storage), ImgBB lage na.
 
 > Mone rekho: sudhu file theke key muche dile hobe na. Purono key Git history-te theke jay. **Revoke/rotate koratai asol fix.**
 
@@ -70,7 +70,7 @@ Purono order-er password-o muchte hobe:
 
 - **AI chat** → ekhon local FAQ support (order/payment/delivery/password safety). Kono API key lage na. Direct help-er jonno WhatsApp/Telegram support link ache.
 - **Telegram order notification (browser theke)** → bondho. Order Firestore-e save hoy, customer success screen theke Order ID WhatsApp support-e pathay.
-- **Admin image upload (ImgBB)** → bondho. Admin-e ekhon **https image URL** paste korte hoy (game logo, package icon, banner).
+- **Admin gallery upload** → admin panel-e **"গ্যালারি থেকে ছবি বাছুন"** button diye phone gallery theke banner/notice/game/package chobi upload kora jay. Chobi Firebase Storage-e jay; Storage kaj na korle compressed chobi Firestore-e save hoy, tai upload bondho hobe na. Chaile ager moto https image URL-o paste kora jay.
 - **Checkout password/backup code** → delivery-r jonno ache, kintu admin-e masked, Completed hole auto-delete, ar kono notification-e jay na. Screen-e warning ache: OTP kauke debe na, delivery-r por password change koro.
 
 ## 5) Feature gulo nirapod bhabe ferot anle
@@ -91,3 +91,18 @@ AI chat, Telegram notification, ba image upload abar chaile:
 - [ ] Firestore rules publish + non-admin test
 - [ ] Purono/completed order theke `accountPassword` / backup code field delete
 - [ ] Payment method ager motoi: checkout-e sudhu bKash/Nagad
+- [ ] (Optional) Storage rules publish — gallery upload-er jonno, section 6 dekho
+
+## 6) Gallery upload — Storage rules publish (ekbar, optional kintu bhalo)
+
+Gallery upload ekhon-i kaj korbe. Tobe chobi Firebase Storage-e rakhar jonno
+ekbar Storage rules publish kore dao, tahole boro chobi-o shohoje uthbe:
+
+1. Firebase Console → project **mihadx-pro-bd** → **Build → Storage**.
+2. Storage age theke chalu na thakle **Get started** diye chalu koro.
+3. **Rules** tab-e repo-r `storage.rules` file-er puro lekha paste kore **Publish** chap dao.
+4. Rules-e sudhu admin Google email upload korte parbe; customer-ra sudhu chobi dekhte parbe.
+
+Rules publish na kora porjonto gallery chobi compressed hoye Firestore-e save
+hobe — site-e dekhabe, kintu chobi ektu choto size-e thakbe. Publish korle
+porer upload gulo Storage-e jabe.
