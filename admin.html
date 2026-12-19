@@ -420,6 +420,11 @@
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nagad Number</label>
                                 <input type="text" id="nagadInput" autocomplete="off" inputmode="tel" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs outline-none" placeholder="০১৭XXXXXXXX">
                             </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Telegram notify URL (Worker URL)</label>
+                                <input type="url" id="telegramNotifyUrlInput" autocomplete="off" inputmode="url" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs outline-none" placeholder="https://mihadx-notify.….workers.dev">
+                                <p class="text-[11px] text-slate-500 mt-1">Order এলে Telegram-এ notification যাবে। এখানে শুধু Worker-এর URL বসবে — bot token কখনোই এখানে বা ওয়েবসাইটের কোডে বসাবে না। Setup: TELEGRAM-NOTIFY-SETUP.md</p>
+                            </div>
                             <button id="saveSettingsBtn" type="button" class="w-full purple-gradient text-white text-xs font-bold py-2.5 rounded-xl">
                                 Save Settings
                             </button>
@@ -741,12 +746,15 @@
                     const maintenanceToggle = document.getElementById('maintenanceToggle');
                     const bkash = document.getElementById('bkashInput').value.trim();
                     const nagad = document.getElementById('nagadInput').value.trim();
+                    const telegramNotifyUrl = document.getElementById('telegramNotifyUrlInput').value.trim();
                     if (!bkash || !nagad) { alert('bKash ও Nagad নম্বর দুটোই লিখুন।'); return; }
+                    if (telegramNotifyUrl && !/^https:\/\//i.test(telegramNotifyUrl)) { alert('Telegram notify URL https:// দিয়ে শুরু হতে হবে।'); return; }
                     if (!confirm('পেমেন্ট নম্বর ও মেইনটেন্যান্স সেটিংস আপডেট করবেন?')) return;
                     db.collection('settings').doc('system').set({
                         isMaintenance: maintenanceToggle ? maintenanceToggle.checked : false,
                         bkash: bkash,
-                        nagad: nagad
+                        nagad: nagad,
+                        telegramNotifyUrl: telegramNotifyUrl
                     }, { merge: true }).then(() => alert('সেটিংস আপডেট হয়েছে!')).catch(err => alert('সেটিংস সেভ হয়নি: ' + err.message));
                 });
             }
@@ -849,6 +857,7 @@
                     if (toggle) toggle.checked = data.isMaintenance === true;
                     if (data.bkash) document.getElementById('bkashInput').value = data.bkash;
                     if (data.nagad) document.getElementById('nagadInput').value = data.nagad;
+                    if (typeof data.telegramNotifyUrl === 'string') document.getElementById('telegramNotifyUrlInput').value = data.telegramNotifyUrl;
                 }
             });
         }
