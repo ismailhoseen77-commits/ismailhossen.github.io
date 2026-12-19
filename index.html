@@ -686,6 +686,11 @@
         let isBannerForward = true;
         let bkashNumber = "01576502490";
         let nagadNumber = "01576502490";
+        // Telegram order-notification proxy URL (Cloudflare Worker).
+        // Set from Admin Panel > Settings > "Telegram notify URL".
+        // Empty = notification off. The bot TOKEN never goes in this code;
+        // it lives only in the Worker's secret settings (TELEGRAM-NOTIFY-SETUP.md).
+        let telegramNotifyUrl = '';
         let selectedPaymentMethod = "bKash";
         let gamesMap = {};
         let packagesMap = {};
@@ -1590,6 +1595,8 @@
                     const data = doc.data();
                     if (data.bkash) bkashNumber = data.bkash;
                     if (data.nagad) nagadNumber = data.nagad;
+                    telegramNotifyUrl = (typeof data.telegramNotifyUrl === 'string' && /^https:\/\//i.test(data.telegramNotifyUrl.trim()))
+                        ? data.telegramNotifyUrl.trim() : '';
                     selectPaymentMethod(selectedPaymentMethod);
                 }
             });
@@ -1599,6 +1606,29 @@
             const num = selectedPaymentMethod === 'bKash' ? bkashNumber : nagadNumber;
             const msg = currentLang === 'BN' ? `${selectedPaymentMethod} নম্বর কপি করা হয়েছে: ${num}` : `${selectedPaymentMethod} Number copied: ${num}`;
             navigator.clipboard.writeText(num).then(() => alert(msg));
+        }
+
+        function notifyTelegramOrder(payload) {
+            try {
+                if (!telegramNotifyUrl) return;
+                let endpoint = telegramNotifyUrl.replace(/\/+$/, '');
+                if (!/\/order$/i.test(endpoint)) endpoint += '/order';
+                fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        orderId: payload.orderId,
+                        game: payload.game,
+                        package: payload.packageName,
+                        price: payload.price,
+                        paymentMethod: payload.paymentMethod,
+                        transactionId: payload.transactionId || '',
+                        customerName: payload.customerName || '',
+                        whatsapp: payload.customerWhatsApp || ''
+                    }),
+                    keepalive: true
+                }).catch(() => {});
+            } catch (e) { /* notification is best-effort only */ }
         }
 
         async function handleOrderCheckout(e) {
@@ -1646,8 +1676,11 @@
                 if (accCodeInput && accCodeInput.value.trim()) payload.accountBackupCode = accCodeInput.value.trim();
 
                 await db.collection('orders').add(payload);
-                // SECURITY: Browser-side Telegram notification removed (bot token must not be in client code).
-                // Customer sends Order ID to official WhatsApp support from the success screen.
+                // Telegram notification via secure proxy (bot token stays on the
+                // server, never in this code). Fire-and-forget: a notification
+                // failure must never break checkout. Only non-sensitive order
+                // summary is sent — never password/backup code.
+                notifyTelegramOrder(payload);
 
                 let waText = `New Order!\n\nOrder ID: ${orderId}\nGame: ${payload.game}\nPackage: ${payload.packageName}\nPrice: ৳${payload.price}\nPayment: ${payload.paymentMethod}\nTrxID: ${trxId}\nWhatsApp: ${payload.customerWhatsApp || 'N/A'}`;
 

@@ -106,3 +106,10 @@ ekbar Storage rules publish kore dao, tahole boro chobi-o shohoje uthbe:
 Rules publish na kora porjonto gallery chobi compressed hoye Firestore-e save
 hobe — site-e dekhabe, kintu chobi ektu choto size-e thakbe. Publish korle
 porer upload gulo Storage-e jabe.
+
+## 7) Telegram order notification — নিরাপদ proxy
+
+Telegram notification এখন Cloudflare Worker proxy দিয়ে যায়, bot token
+ওয়েবসাইটের কোডে থাকে না। Setup-এর পুরো বাংলা guide:
+`TELEGRAM-NOTIFY-SETUP.md`। Worker code: `worker/telegram-notify.js`।
+Admin Panel → Settings → "Telegram notify URL" ঘরে Worker URL বসালেই চালু।
