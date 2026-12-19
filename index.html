@@ -241,6 +241,11 @@
                 </div>
             </div>
 
+            <!-- NOTICE IMAGE (admin gallery upload) -->
+            <div id="noticeImageWrap" class="hidden relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md bg-slate-900">
+                <img id="noticeImage" alt="নোটিশের ছবি" class="w-full max-h-80 object-contain bg-slate-900" loading="lazy">
+            </div>
+
             <!-- AUTO BANNER SLIDER -->
             <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md bg-slate-900 aspect-[16/9] sm:aspect-[2.5/1]" id="bannerSliderContainer">
                 <div id="bannerSlidesWrapper" class="flex h-full w-full carousel-slide">
@@ -704,6 +709,8 @@
         function safeImageUrl(value) {
             const url = String(value ?? '').trim();
             if (!url) return '';
+            if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(url)) return url.length <= 950000 ? url : '';
+            if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^https?:/i.test(url)) return '';
             if (/^(https?:)?\/\//i.test(url) || /^[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url)) return url;
             return '';
         }
@@ -1252,10 +1259,17 @@
 
         function loadNoticeData() {
             db.collection('notices').doc('current').onSnapshot((doc) => {
-                if (doc.exists && doc.data().text) {
-                    document.getElementById('noticeMarqueeText').innerText = doc.data().text;
-                } else {
-                    document.getElementById('noticeMarqueeText').innerText = translations[currentLang].defaultNotice;
+                const data = doc.exists ? (doc.data() || {}) : {};
+                document.getElementById('noticeMarqueeText').innerText = data.text || translations[currentLang].defaultNotice;
+                const wrap = document.getElementById('noticeImageWrap');
+                const img = document.getElementById('noticeImage');
+                const src = safeImageUrl(data.imageUrl);
+                if (wrap && img && src) {
+                    img.onerror = () => wrap.classList.add('hidden');
+                    img.src = src;
+                    wrap.classList.remove('hidden');
+                } else if (wrap) {
+                    wrap.classList.add('hidden');
                 }
             });
         }
