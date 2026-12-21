@@ -4,10 +4,10 @@
 // never in the website code, never in GitHub:
 //   TELEGRAM_BOT_TOKEN       (secret)  bot token from @BotFather
 //   TELEGRAM_CHAT_ID                   chat that receives order notifications
-//   FIREBASE_SERVICE_ACCOUNT (secret)  whole Firebase service-account JSON;
-//                                      only needed for the status buttons.
-//                                      Without it, notifications still work
-//                                      and buttons reply "setup baki".
+//
+// No Firebase key is needed. Each order carries a random per-order
+// button key (_tgToken in the order doc, sent to this Worker as btnKey);
+// Firestore rules allow a status-only update when the key matches.
 //
 // How it works:
 //   POST /order            website sends an order summary; Worker posts it to
@@ -35,15 +35,18 @@ const MAX_BODY_BYTES = 4096;
 const MAX_WEBHOOK_BYTES = 16384;
 const ALLOWED_FIELDS = new Set([
   'orderId', 'game', 'package', 'price', 'paymentMethod',
-  'customerName', 'whatsapp', 'transactionId',
+  'customerName', 'whatsapp', 'transactionId', 'docId', 'btnKey',
 ]);
 // Anything credential-shaped is refused outright, even if a future site
 // change accidentally sends it. Passwords/backup codes/OTP must never
 // reach Telegram.
 const FORBIDDEN_KEY = /pass|backup|otp|secret|token|credential/i;
 
-const ORDER_ID_RE = /^MX-\d{6}$/;
-const CALLBACK_RE = /^st:(Completed|Pending|Cancelled):(MX-\d{6})$/;
+const DOC_ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
+const BTN_KEY_RE = /^[0-9a-f]{16}$/;
+// st:<C|P|X>:<docId>:<btnKey>  (well under Telegram's 64-byte limit)
+const CALLBACK_RE = /^st:([CPX]):([A-Za-z0-9_-]{10,64}):([0-9a-f]{16})$/;
+const STATUS_BY_CODE = { C: 'Completed', P: 'Pending', X: 'Cancelled' };
 const STATUS_LABEL = {
   Completed: '✅ Completed',
   Pending: '⏳ Pending',
@@ -58,9 +61,6 @@ const hits = new Map();
 // Webhook self-registration throttle (per isolate).
 let lastWebhookRegisterAt = 0;
 const WEBHOOK_REGISTER_INTERVAL_MS = 60 * 60 * 1000;
-
-// Cached Google OAuth token (per isolate, keyed by service-account email).
-let cachedGoogleToken = null; // { email, token, expiresAt }
 
 function corsHeaders(origin) {
   return {
@@ -95,12 +95,12 @@ function rateLimited(ip) {
   return entry.count > RATE_LIMIT;
 }
 
-function statusKeyboard(orderId) {
+function statusKeyboard(docId, btnKey) {
   return {
     inline_keyboard: [[
-      { text: '✅ Completed', callback_data: 'st:Completed:' + orderId },
-      { text: '⏳ Pending', callback_data: 'st:Pending:' + orderId },
-      { text: '❌ Cancelled', callback_data: 'st:Cancelled:' + orderId },
+      { text: '✅ Completed', callback_data: 'st:C:' + docId + ':' + btnKey },
+      { text: '⏳ Pending', callback_data: 'st:P:' + docId + ':' + btnKey },
+      { text: '❌ Cancelled', callback_data: 'st:X:' + docId + ':' + btnKey },
     ]],
   };
 }
@@ -145,125 +145,34 @@ async function ensureWebhook(env, workerOrigin) {
   }
 }
 
-// ---- Firestore via REST with a Firebase service account ----
-
-function base64Url(bytes) {
-  let binary = '';
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-async function googleAccessToken(serviceAccount) {
-  const email = serviceAccount.client_email;
-  if (cachedGoogleToken && cachedGoogleToken.email === email &&
-      cachedGoogleToken.expiresAt > Date.now() + 60_000) {
-    return cachedGoogleToken.token;
-  }
-  const nowSec = Math.floor(Date.now() / 1000);
-  const header = base64Url(new TextEncoder().encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
-  const claims = base64Url(new TextEncoder().encode(JSON.stringify({
-    iss: email,
-    scope: 'https://www.googleapis.com/auth/datastore',
-    aud: 'https://oauth2.googleapis.com/token',
-    iat: nowSec,
-    exp: nowSec + 3600,
-  })));
-  const unsigned = header + '.' + claims;
-
-  const pem = String(serviceAccount.private_key || '')
-    .replace(/-----BEGIN PRIVATE KEY-----/, '')
-    .replace(/-----END PRIVATE KEY-----/, '')
-    .replace(/\s+/g, '');
-  const keyBytes = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey(
-    'pkcs8', keyBytes,
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-    false, ['sign'],
-  );
-  const signature = await crypto.subtle.sign(
-    'RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned),
-  );
-  const assertion = unsigned + '.' + base64Url(new Uint8Array(signature));
-
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion,
-    }).toString(),
-  });
-  if (!res.ok) throw new Error('google token exchange failed');
-  const data = await res.json();
-  cachedGoogleToken = {
-    email,
-    token: data.access_token,
-    expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000,
-  };
-  return cachedGoogleToken.token;
-}
-
-// Find the order document by its orderId field and set its status.
-// Completed/Cancelled also deletes the fulfilment credentials, matching
-// the admin panel. Returns 'ok' | 'not-found' | 'duplicate'.
-async function updateOrderStatus(env, orderId, status) {
-  let serviceAccount;
-  try {
-    serviceAccount = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
-  } catch {
-    throw new Error('service account secret is not valid JSON');
-  }
-  const projectId = serviceAccount.project_id;
-  if (!projectId || !serviceAccount.client_email || !serviceAccount.private_key) {
-    throw new Error('service account secret is incomplete');
-  }
-  const token = await googleAccessToken(serviceAccount);
-  const authHeaders = {
-    'Content-Type': 'application/json',
-    'Authorization': 'Bearer ' + token,
-  };
-  const base = 'https://firestore.googleapis.com/v1/projects/' +
-    encodeURIComponent(projectId) + '/databases/(default)/documents';
-
-  const queryRes = await fetch(base + ':runQuery', {
-    method: 'POST',
-    headers: authHeaders,
-    body: JSON.stringify({
-      structuredQuery: {
-        from: [{ collectionId: 'orders' }],
-        where: {
-          fieldFilter: {
-            field: { fieldPath: 'orderId' },
-            op: 'EQUAL',
-            value: { stringValue: orderId },
-          },
-        },
-        limit: 2,
-      },
-    }),
-  });
-  if (!queryRes.ok) throw new Error('firestore query failed');
-  const rows = await queryRes.json();
-  const docs = (Array.isArray(rows) ? rows : [])
-    .filter((row) => row && row.document && row.document.name);
-  if (docs.length === 0) return 'not-found';
-  if (docs.length > 1) return 'duplicate';
-
-  const docPath = docs[0].document.name.split('/').map(encodeURIComponent).join('/');
-  const mask = ['status'];
+// ---- Firestore via REST, no credentials ----
+// Unauthenticated PATCH; firestore.rules only allows it when the
+// _tgToken in the request matches the order's stored _tgToken and the
+// change is status-only (plus credential wipe on Completed/Cancelled).
+// Returns 'ok' | 'forbidden' | 'not-found'.
+async function updateOrderStatus(docId, btnKey, status) {
+  const mask = ['status', '_tgToken'];
   if (status === 'Completed' || status === 'Cancelled') {
     // In updateMask but absent from the body = field is deleted.
     mask.push('accountPassword', 'accountBackupCode');
   }
-  const patchUrl = 'https://firestore.googleapis.com/v1/' + docPath + '?' +
+  const url = 'https://firestore.googleapis.com/v1/projects/mihadx-pro-bd' +
+    '/databases/(default)/documents/orders/' + encodeURIComponent(docId) + '?' +
     mask.map((f) => 'updateMask.fieldPaths=' + encodeURIComponent(f)).join('&');
-  const patchRes = await fetch(patchUrl, {
+  const res = await fetch(url, {
     method: 'PATCH',
-    headers: authHeaders,
-    body: JSON.stringify({ fields: { status: { stringValue: status } } }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: {
+        status: { stringValue: status },
+        _tgToken: { stringValue: btnKey },
+      },
+    }),
   });
-  if (!patchRes.ok) throw new Error('firestore update failed');
-  return 'ok';
+  if (res.ok) return 'ok';
+  if (res.status === 404) return 'not-found';
+  if (res.status === 403) return 'forbidden';
+  throw new Error('firestore update failed: ' + res.status);
 }
 
 async function answerCallback(env, callbackQueryId, text, showAlert) {
@@ -311,25 +220,20 @@ async function handleWebhook(request, env) {
     await answerCallback(env, cb.id, 'এই button-টা বুঝতে পারলাম না।', false);
     return json({ ok: true }, 200, null);
   }
-  const status = match[1];
-  const orderId = match[2];
-
-  if (!env.FIREBASE_SERVICE_ACCOUNT) {
-    await answerCallback(
-      env, cb.id,
-      'Setup বাকি আছে বন্ধু: Cloudflare Worker-এ FIREBASE_SERVICE_ACCOUNT secret বসালে button কাজ করবে। TELEGRAM-NOTIFY-SETUP.md দেখো।',
-      true,
-    );
-    return json({ ok: true }, 200, null);
-  }
+  const status = STATUS_BY_CODE[match[1]];
+  const docId = match[2];
+  const btnKey = match[3];
+  const orderIdMatch = cb.message && typeof cb.message.text === 'string'
+    ? /Order ID: (MX-\d{6})/.exec(cb.message.text) : null;
+  const orderId = orderIdMatch ? orderIdMatch[1] : 'Order';
 
   let result;
   try {
-    result = await updateOrderStatus(env, orderId, status);
+    result = await updateOrderStatus(docId, btnKey, status);
   } catch {
     await answerCallback(
       env, cb.id,
-      'Status বদলানো গেল না। Admin panel থেকে করে দাও, আর Worker-এর FIREBASE_SERVICE_ACCOUNT secret ঠিক আছে কিনা দেখো।',
+      'Status বদলানো গেল না। Admin panel থেকে করে দাও।',
       true,
     );
     return json({ ok: true }, 200, null);
@@ -339,10 +243,10 @@ async function handleWebhook(request, env) {
     await answerCallback(env, cb.id, orderId + ' order-টা খুঁজে পেলাম না।', true);
     return json({ ok: true }, 200, null);
   }
-  if (result === 'duplicate') {
+  if (result === 'forbidden') {
     await answerCallback(
       env, cb.id,
-      orderId + ' নম্বরে একাধিক order আছে, তাই button দিয়ে বদলালাম না। Admin panel থেকে করো।',
+      'Status বদলানোর অনুমতি মিলল না। Firestore rules publish করা আছে কিনা দেখো, না হলে admin panel থেকে করো।',
       true,
     );
     return json({ ok: true }, 200, null);
@@ -361,7 +265,7 @@ async function handleWebhook(request, env) {
         chat_id: chatId,
         message_id: message.message_id,
         text: newText,
-        reply_markup: statusKeyboard(orderId),
+        reply_markup: statusKeyboard(docId, btnKey),
         disable_web_page_preview: true,
       });
     } catch {
@@ -436,9 +340,11 @@ async function handleOrder(request, env, ctx, origin) {
     chat_id: env.TELEGRAM_CHAT_ID,
     disable_web_page_preview: true,
   };
-  if (ORDER_ID_RE.test(orderId)) {
+  const docId = typeof data.docId === 'string' ? data.docId : '';
+  const btnKey = typeof data.btnKey === 'string' ? data.btnKey : '';
+  if (DOC_ID_RE.test(docId) && BTN_KEY_RE.test(btnKey)) {
     lines.push('', 'Status: ' + STATUS_LABEL.Pending, 'নিচের button চাপলেই status বদলে যাবে।');
-    payload.reply_markup = statusKeyboard(orderId);
+    payload.reply_markup = statusKeyboard(docId, btnKey);
   } else {
     lines.push('', 'Admin panel-এ order check করো।');
   }

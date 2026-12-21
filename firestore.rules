@@ -31,7 +31,8 @@ service cloud.firestore {
                'orderId', 'userId', 'customerName', 'customerEmail', 'game',
                'packageName', 'price', 'paymentMethod', 'transactionId',
                'status', 'createdAt', 'orderTime', 'customerWhatsApp',
-               'playerUID', 'accountEmail', 'accountPassword', 'accountBackupCode'
+               'playerUID', 'accountEmail', 'accountPassword', 'accountBackupCode',
+               '_tgToken'
              ])
         && d.keys().hasAll([
                'orderId', 'userId', 'customerName', 'customerEmail', 'game',
@@ -49,19 +50,21 @@ service cloud.firestore {
         && d.status == 'Pending'
         && d.createdAt == request.time
         && d.orderId is string && d.orderId.size() >= 6 && d.orderId.size() <= 32
-        && d.customerName is string && d.customerName.size() <= 100
+        && d.customerName is string && d.customerName.size() <= 200
         && d.customerEmail is string && d.customerEmail.size() <= 200
-        && d.game is string && d.game.size() >= 1 && d.game.size() <= 100
-        && d.packageName is string && d.packageName.size() >= 1 && d.packageName.size() <= 200
+        && d.game is string && d.game.size() >= 1 && d.game.size() <= 200
+        && d.packageName is string && d.packageName.size() >= 1 && d.packageName.size() <= 300
         && d.price is number && d.price >= 0 && d.price <= 1000000
         && d.paymentMethod in ['bKash', 'Nagad']
-        && d.transactionId is string && d.transactionId.size() >= 4 && d.transactionId.size() <= 64
+        && d.transactionId is string && d.transactionId.size() >= 1 && d.transactionId.size() <= 64
         && d.orderTime is string && d.orderTime.size() <= 100
-        && (!('customerWhatsApp' in d) || (d.customerWhatsApp is string && d.customerWhatsApp.size() <= 32))
+        && (!('customerWhatsApp' in d) || (d.customerWhatsApp is string && d.customerWhatsApp.size() <= 64))
         && (!('playerUID' in d) || (d.playerUID is string && d.playerUID.size() <= 64))
         && (!('accountEmail' in d) || (d.accountEmail is string && d.accountEmail.size() <= 200))
         && (!('accountPassword' in d) || (d.accountPassword is string && d.accountPassword.size() >= 1 && d.accountPassword.size() <= 128))
-        && (!('accountBackupCode' in d) || (d.accountBackupCode is string && d.accountBackupCode.size() >= 1 && d.accountBackupCode.size() <= 256));
+        && (!('accountBackupCode' in d) || (d.accountBackupCode is string && d.accountBackupCode.size() >= 1 && d.accountBackupCode.size() <= 256))
+        // Per-order Telegram button key (random hex, set at checkout).
+        && (!('_tgToken' in d) || (d._tgToken is string && d._tgToken.matches('^[0-9a-f]{16}$')));
     }
 
     // Storefront catalog: everyone may read, only admin may change.
@@ -115,6 +118,22 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Telegram button update: unauthenticated, but only with the order's
+    // random _tgToken, and only status may change (Completed/Cancelled
+    // may also delete the fulfilment credentials, like the admin panel).
+    // Pending may not touch credentials. The token itself must stay same.
+    function telegramTokenUpdate() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return resource.data.get('_tgToken', '') is string
+        && resource.data.get('_tgToken', '').size() >= 16
+        && request.resource.data.get('_tgToken', '') == resource.data.get('_tgToken', '')
+        && request.resource.data.status in ['Pending', 'Completed', 'Cancelled']
+        && ((request.resource.data.status == 'Pending'
+               && affected.hasOnly(['status']))
+            || (request.resource.data.status in ['Completed', 'Cancelled']
+               && affected.hasOnly(['status', 'accountPassword', 'accountBackupCode'])));
+    }
+
     // Orders: customer creates/reads only own orders; admin manages all.
     // This is what protects accountPassword/accountBackupCode: no other
     // customer or guest can read an order. Admin update also wipes the
@@ -123,7 +142,8 @@ service cloud.firestore {
       allow create: if signedIn() && validNewOrder();
       allow get: if isAdmin() || isOwner(resource.data.userId);
       allow list: if isAdmin() || isOwner(resource.data.userId);
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || telegramTokenUpdate();
+      allow delete: if isAdmin();
     }
 
     // Deny everything else.
