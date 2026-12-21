@@ -223,6 +223,23 @@
                         </div>
                     </div>
 
+                    <!-- TODAY SUMMARY (added) -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">আজকের অর্ডার</span>
+                            <h3 id="statTodayOrders" class="text-2xl font-extrabold text-slate-900">0</h3>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">আজকের ইনকাম</span>
+                            <h3 id="statTodayRevenue" class="text-2xl font-extrabold text-emerald-700">৳ 0</h3>
+                        </div>
+                    </div>
+                    <button type="button" id="oldestPendingAlert" onclick="goToOldestPending()" class="hidden w-full text-left bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 min-h-[56px] shadow-sm active:scale-[0.99] transition">
+                        <span class="block text-sm font-extrabold">⏰ সবচেয়ে পুরোনো পেন্ডিং অর্ডার অপেক্ষা করছে</span>
+                        <span id="oldestPendingText" class="block text-xs font-semibold mt-1"></span>
+                        <span class="block text-xs font-bold text-amber-700 mt-1 underline">অর্ডারটা দেখতে এখানে চাপ দিন →</span>
+                    </button>
+
                     <!-- GLASS SALES ANALYZER CHART SECTION -->
                     <div class="glass-chart-card p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -262,6 +279,27 @@
                             <h2 class="text-xl font-bold text-slate-900">অর্ডার ম্যানেজমেন্ট</h2>
                             <p class="text-xs text-slate-500">গ্রাহকদের লাইভ অর্ডার দেখুন এবং স্ট্যাটাস আপডেট করুন</p>
                         </div>
+                    </div>
+
+                    <!-- ORDER SEARCH & FILTERS (added) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+                        <label class="block">
+                            <span class="text-xs font-extrabold text-slate-700">🔍 অর্ডার খুঁজুন</span>
+                            <input id="orderSearchInput" type="search" inputmode="search" autocomplete="off" oninput="onOrderSearchInput(this.value)" placeholder="নাম, মোবাইল/WhatsApp, Order ID, UID বা TrxID লিখুন" class="mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl px-4 min-h-[52px] text-sm outline-none focus:border-brand-500">
+                        </label>
+                        <div class="flex flex-wrap gap-2" id="orderStatusChips">
+                            <button type="button" data-status="all" onclick="setOrderStatusFilter('all')" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-purple-600 text-white">সব</button>
+                            <button type="button" data-status="Pending" onclick="setOrderStatusFilter('Pending')" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700">⏳ পেন্ডিং</button>
+                            <button type="button" data-status="Completed" onclick="setOrderStatusFilter('Completed')" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700">✅ সম্পন্ন</button>
+                            <button type="button" data-status="Cancelled" onclick="setOrderStatusFilter('Cancelled')" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700">❌ বাতিল</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2" id="orderDateChips">
+                            <button type="button" data-date="all" onclick="setOrderDateFilter('all')" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-purple-600 text-white">সব দিন</button>
+                            <button type="button" data-date="today" onclick="setOrderDateFilter('today')" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700">আজ</button>
+                            <button type="button" data-date="yesterday" onclick="setOrderDateFilter('yesterday')" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700">গতকাল</button>
+                            <button type="button" onclick="exportOrdersCsv()" class="min-h-[48px] px-4 rounded-xl text-xs font-extrabold bg-emerald-600 text-white ml-auto">⬇️ CSV ডাউনলোড</button>
+                        </div>
+                        <p id="orderFilterCount" class="text-xs font-bold text-slate-500"></p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -603,6 +641,10 @@
         let globalOrdersCache = [];
         let salesChartInstance = null;
         let currentChartFilter = '7days';
+        // Added admin conveniences: order search/filter state
+        let orderSearchText = '';
+        let orderStatusFilter = 'all';
+        let orderDateFilter = 'all';
         function validatedImageUrl(value, required) {
             const url = safeImageUrl(value);
             if (required && !/^https:\/\//i.test(url)) throw new Error('সঠিক https ছবির লিংক দিন।');
@@ -898,6 +940,41 @@
             
             const totalRev = orders.filter(o => o.status === 'Completed').reduce((sum, o) => sum + Number(o.price || 0), 0);
             document.getElementById('statTotalRevenue').innerText = `৳ ${totalRev}`;
+
+            // Added: today's orders/revenue + oldest pending alert
+            const todayStr = new Date().toDateString();
+            const orderDate = o => (o.createdAt && o.createdAt.toDate) ? o.createdAt.toDate() : null;
+            const todayOrders = orders.filter(o => { const d = orderDate(o); return d && d.toDateString() === todayStr; });
+            const todayEl = document.getElementById('statTodayOrders');
+            if (todayEl) todayEl.innerText = todayOrders.length;
+            const todayRevEl = document.getElementById('statTodayRevenue');
+            if (todayRevEl) todayRevEl.innerText = `৳ ${todayOrders.filter(o => o.status === 'Completed').reduce((s, o) => s + Number(o.price || 0), 0)}`;
+            const alertEl = document.getElementById('oldestPendingAlert');
+            if (alertEl) {
+                const pending = orders.filter(o => o.status === 'Pending' && orderDate(o))
+                    .sort((a, b) => orderDate(a) - orderDate(b));
+                if (pending.length) {
+                    const oldest = pending[0];
+                    const mins = Math.max(0, Math.floor((Date.now() - orderDate(oldest).getTime()) / 60000));
+                    const age = mins < 60 ? `${mins} মিনিট` : mins < 1440 ? `${Math.floor(mins / 60)} ঘণ্টা ${mins % 60} মিনিট` : `${Math.floor(mins / 1440)} দিন`;
+                    document.getElementById('oldestPendingText').innerText =
+                        `#${oldest.orderId || oldest.id} • ${cleanDisplayName(oldest.packageName || '')} • ৳${oldest.price ?? 0} • ${age} ধরে অপেক্ষা করছে`;
+                    alertEl.classList.remove('hidden');
+                } else {
+                    alertEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function goToOldestPending() {
+            orderStatusFilter = 'Pending';
+            orderDateFilter = 'all';
+            orderSearchText = '';
+            const input = document.getElementById('orderSearchInput');
+            if (input) input.value = '';
+            refreshOrderFilterChips();
+            switchAdminTab('orders');
+            renderFullOrdersTable(globalOrdersCache);
         }
 
         // GLASS SALES ANALYZER CHART LOGIC
@@ -1074,17 +1151,146 @@
               .catch(err => alert('মুছতে সমস্যা হয়েছে: ' + err.message));
         }
 
-        function renderFullOrdersTable(orders) {
+        // ---- Added: order search / filters / quick actions / CSV export ----
+        // NOTE: password/backup and account email are never included in
+        // search results text, copied summaries, or CSV exports.
+        function onOrderSearchInput(value) {
+            orderSearchText = String(value || '').trim().toLowerCase();
+            renderFullOrdersTable(globalOrdersCache);
+        }
+        function setOrderStatusFilter(status) {
+            orderStatusFilter = status;
+            refreshOrderFilterChips();
+            renderFullOrdersTable(globalOrdersCache);
+        }
+        function setOrderDateFilter(range) {
+            orderDateFilter = range;
+            refreshOrderFilterChips();
+            renderFullOrdersTable(globalOrdersCache);
+        }
+        function refreshOrderFilterChips() {
+            document.querySelectorAll('#orderStatusChips button').forEach(btn => {
+                const active = btn.dataset.status === orderStatusFilter;
+                btn.className = `min-h-[48px] px-4 rounded-xl text-xs font-extrabold ${active ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}`;
+            });
+            document.querySelectorAll('#orderDateChips button[data-date]').forEach(btn => {
+                const active = btn.dataset.date === orderDateFilter;
+                btn.className = `min-h-[48px] px-4 rounded-xl text-xs font-extrabold ${active ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'}`;
+            });
+        }
+        function getFilteredOrders(orders) {
+            const todayStr = new Date().toDateString();
+            const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toDateString();
+            return orders.filter(ord => {
+                if (orderStatusFilter !== 'all' && (ord.status || 'Pending') !== orderStatusFilter) return false;
+                if (orderDateFilter !== 'all') {
+                    const d = (ord.createdAt && ord.createdAt.toDate) ? ord.createdAt.toDate() : null;
+                    if (!d) return false;
+                    if (orderDateFilter === 'today' && d.toDateString() !== todayStr) return false;
+                    if (orderDateFilter === 'yesterday' && d.toDateString() !== yesterdayStr) return false;
+                }
+                if (orderSearchText) {
+                    const haystack = [ord.orderId, ord.id, ord.customerName, ord.customerEmail,
+                        ord.customerWhatsApp, ord.playerUID, ord.transactionId,
+                        ord.packageName, ord.game, ord.status]
+                        .map(v => String(v ?? '').toLowerCase()).join(' ');
+                    const digits = orderSearchText.replace(/\D/g, '');
+                    const hayDigits = haystack.replace(/\D/g, '');
+                    if (!haystack.includes(orderSearchText) && !(digits.length >= 4 && hayDigits.includes(digits))) return false;
+                }
+                return true;
+            });
+        }
+        function normalizeBdPhone(raw) {
+            let digits = String(raw || '').replace(/\D/g, '');
+            if (digits.startsWith('880')) return digits;
+            if (digits.startsWith('0')) return '88' + digits;
+            if (digits.length === 10 && digits.startsWith('1')) return '880' + digits;
+            return digits;
+        }
+        function orderQuickActionsHtml(ord) {
+            const phone = normalizeBdPhone(ord.customerWhatsApp);
+            const btn = 'inline-flex items-center justify-center min-h-[44px] px-3 rounded-xl text-[11px] font-extrabold active:scale-95 transition';
+            let html = '<div class="flex flex-wrap justify-center gap-1.5 mt-2">';
+            if (phone.length >= 11) {
+                html += `<a href="https://wa.me/${phone}" target="_blank" rel="noopener" class="${btn} bg-emerald-600 text-white">💬 WhatsApp</a>`;
+                html += `<a href="tel:+${phone}" class="${btn} bg-sky-600 text-white">📞 কল</a>`;
+            }
+            html += `<button type="button" onclick="copyOrderSummary('${escapeHtml(ord.id)}')" class="${btn} bg-slate-200 text-slate-800">📋 সারাংশ কপি</button>`;
+            html += '</div>';
+            return html;
+        }
+        function copyOrderSummary(docId) {
+            const ord = globalOrdersCache.find(o => o.id === docId);
+            if (!ord) return;
+            const lines = [
+                `অর্ডার: #${ord.orderId || ord.id}`,
+                `নাম: ${ord.customerName || 'N/A'}`,
+                ord.customerWhatsApp ? `WhatsApp: ${ord.customerWhatsApp}` : '',
+                `গেম: ${cleanDisplayName(ord.game || '')}`,
+                `প্যাকেজ: ${cleanDisplayName(ord.packageName || '')}`,
+                ord.playerUID ? `UID: ${ord.playerUID}` : '',
+                `দাম: ৳${ord.price ?? 0}`,
+                ord.transactionId ? `TrxID: ${ord.transactionId}` : '',
+                `স্ট্যাটাস: ${ord.status || 'Pending'}`
+            ].filter(Boolean).join('\n');
+            navigator.clipboard.writeText(lines)
+                .then(() => alert('অর্ডারের সারাংশ কপি হয়েছে।'))
+                .catch(() => alert('কপি করা যায়নি। আবার চেষ্টা করুন।'));
+        }
+        function exportOrdersCsv() {
+            const rows = getFilteredOrders(globalOrdersCache);
+            if (!rows.length) { alert('ডাউনলোড করার মতো কোনো অর্ডার নেই।'); return; }
+            const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const header = ['Order ID', 'Date', 'Customer', 'WhatsApp', 'Email', 'Game', 'Package', 'UID', 'Price (BDT)', 'TrxID', 'Status'];
+            const lines = [header.map(cell).join(',')];
+            rows.forEach(ord => {
+                const d = (ord.createdAt && ord.createdAt.toDate) ? ord.createdAt.toDate() : null;
+                lines.push([
+                    ord.orderId || ord.id,
+                    d ? d.toLocaleString('en-GB') : '',
+                    ord.customerName || '',
+                    ord.customerWhatsApp || '',
+                    ord.customerEmail || '',
+                    cleanDisplayName(ord.game || ''),
+                    cleanDisplayName(ord.packageName || ''),
+                    ord.playerUID || '',
+                    ord.price ?? 0,
+                    ord.transactionId || '',
+                    ord.status || 'Pending'
+                ].map(cell).join(','));
+            });
+            const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `mihadx-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+
+        function renderFullOrdersTable(allOrders) {
             const tbody = document.getElementById('fullOrdersTbody');
+            const orders = getFilteredOrders(allOrders);
+            const countEl = document.getElementById('orderFilterCount');
+            if (countEl) countEl.innerText = `দেখানো হচ্ছে ${orders.length}টি অর্ডার (মোট ${allOrders.length}টির মধ্যে)`;
             if (!orders.length) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">কোনো অর্ডার পাওয়া যায়নি।</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">এই খোঁজ/ফিল্টারে কোনো অর্ডার পাওয়া যায়নি।</td></tr>`;
                 return;
             }
 
+            const pendingTimes = allOrders
+                .filter(o => o.status === 'Pending' && o.createdAt && o.createdAt.toDate)
+                .map(o => o.createdAt.toDate().getTime());
+            const oldestPendingTime = pendingTimes.length ? Math.min(...pendingTimes) : null;
             let html = '';
             orders.forEach(ord => {
+                const ordTime = (ord.createdAt && ord.createdAt.toDate) ? ord.createdAt.toDate().getTime() : null;
+                const isOldestPending = ord.status === 'Pending' && ordTime !== null && ordTime === oldestPendingTime;
                 html += `
-                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                    <tr class="${isOldestPending ? 'bg-amber-50' : 'hover:bg-slate-50'} border-b border-slate-100">
                         <td class="p-3.5 font-mono font-bold text-purple-700">#${escapeHtml(ord.orderId || ord.id)}</td>
                         <td class="p-3.5">${escapeHtml(ord.customerName || 'N/A')}<br><span class="text-[10px] text-slate-500 font-mono">${escapeHtml(ord.customerEmail || '')}</span></td>
                         <td class="p-3.5"><b>${escapeHtml(cleanDisplayName(ord.packageName || 'N/A'))}</b><br><span class="text-[10px] text-brand-600 font-bold">${escapeHtml(cleanDisplayName(ord.game || ''))}</span><br><span class="text-[10px] text-slate-500 font-mono">${ord.playerUID ? 'UID: ' + escapeHtml(ord.playerUID) : 'Account: ' + escapeHtml(ord.accountEmail || 'N/A')}${ord.customerWhatsApp ? '<br>WhatsApp: ' + escapeHtml(ord.customerWhatsApp) : ''}</span>${credentialHtml(ord)}</td>
@@ -1096,6 +1302,8 @@
                                 <option value="Completed" ${ord.status === 'Completed' ? 'selected' : ''}>Completed</option>
                                 <option value="Cancelled" ${ord.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
                             </select>
+                            ${isOldestPending ? '<span class="block mt-1.5 text-[10px] font-extrabold text-amber-700">⏰ সবচেয়ে পুরোনো পেন্ডিং</span>' : ''}
+                            ${orderQuickActionsHtml(ord)}
                         </td>
                     </tr>
                 `;
