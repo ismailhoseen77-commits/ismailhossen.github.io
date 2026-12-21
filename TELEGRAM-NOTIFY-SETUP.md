@@ -92,26 +92,30 @@ Webhook আলাদা করে setup করতে হবে না — নত
 notification পাঠানোর সময় নিজে নিজেই Telegram-কে জানিয়ে দেবে
 button চাপলে কোথায় খবর পাঠাতে হবে।
 
-### কাজ ২: Firebase service account key Worker-এ secret হিসেবে বসাও
+### কাজ ২: Firestore rules publish করো
 
-Button চাপলে Worker-কে Firestore-এ status বদলাতে হয়, তার জন্য এই
-key লাগবে।
+Button চাপলে Worker কোনো গোপন key ছাড়াই Firestore-এ status বদলায়।
+প্রতিটা order-এর নিজের একটা এলোমেলো button key থাকে, আর Firestore
+rules শুধু তখনই status বদলাতে দেয় যখন key মিলে যায়। তাই
+**Firebase service account key লাগবে না।** আগে যদি key বানিয়ে থাকো,
+সেটা আর দরকার নেই — Firebase Console → **Project settings** →
+**Service accounts** থেকে ওই key মুছে (revoke) দাও, আর download করা
+`.json` ফাইলটাও মুছে ফেলো।
+
+Rules publish করতে:
 
 1. ফোনের ব্রাউজারে Firebase Console খোলো:
    https://console.firebase.google.com → তোমার `mihadx-pro-bd` project।
-2. **Project settings** (গিয়ার আইকন) → **Service accounts** tab।
-3. **Generate new private key** → **Generate key** চাপ দাও। একটা
-   `.json` ফাইল download হবে।
-4. ওই ফাইলটা খুলে পুরো লেখাটা copy করো।
-5. Cloudflare → তোমার Worker → **Settings** → **Variables and Secrets**
-   → **Add**। নাম দাও `FIREBASE_SERVICE_ACCOUNT`, Type: **Secret**,
-   Value-তে পুরো JSON লেখাটা paste করো।
-6. **Deploy** / **Save** চাপ দাও।
+2. বাম পাশে **Firestore Database** → উপরে **Rules** tab।
+3. ওখানে যা আছে সব মুছে এই repo-র `firestore.rules` ফাইলের পুরো
+   লেখাটা copy করে paste করো:
+   https://raw.githubusercontent.com/ismailhoseen77-commits/ismailhossen.github.io/main/firestore.rules
+4. **Publish** চাপ দাও।
 
-> ⚠️ এই key খুবই শক্তিশালী — এটা থাকলে তোমার পুরো database পড়া ও
-> বদলানো যায়। **কখনো chat-এ, GitHub-এ বা কাউকে পাঠাবে না।** শুধু
-> Cloudflare-এর secret-এ বসবে। ফাঁস হলে Firebase Console-এর
-> Service accounts থেকে পুরোনো key মুছে নতুন key বানিয়ে আবার বসাবে।
+> ⚠️ Rules publish করার আগে website-এর নতুন code (index.html) live
+> থাকতে হবে, নইলে নতুন order-এ button key থাকবে না। আর rules
+> publish না করলে button চাপলে "অনুমতি মিলল না" লেখা আসবে —
+> notification তখনো আগের মতোই আসবে।
 
 ### কাজ ৩: Test করো
 
@@ -122,10 +126,11 @@ key লাগবে।
 4. Admin panel খুলে দেখো ওই order Completed দেখাচ্ছে কিনা।
 5. Test order-টা দরকার না হলে পরে admin থেকে ঠিক করে নিও।
 
-Button চাপলে যদি "Setup বাকি আছে" লেখা আসে, বুঝবে কাজ ২-এর secret
-ঠিকমতো বসেনি — নামটা হুবহু `FIREBASE_SERVICE_ACCOUNT` কিনা আর পুরো
-JSON paste হয়েছে কিনা দেখো। Secret না বসানো পর্যন্ত notification
-আগের মতোই আসবে, শুধু button কাজ করবে না।
+Button চাপলে যদি "অনুমতি মিলল না" লেখা আসে, বুঝবে কাজ ২-এর
+Firestore rules publish হয়নি বা পুরোনো rules আছে। Rules publish
+না হওয়া পর্যন্ত notification আগের মতোই আসবে, শুধু button কাজ করবে
+না। পুরোনো order-এর notification-এ button থাকলেও (আগের version-এর)
+সেটা কাজ করবে না — শুধু নতুন order-এর button কাজ করবে।
 
 ## মনে রেখো
 

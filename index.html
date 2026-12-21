@@ -1608,7 +1608,7 @@
             navigator.clipboard.writeText(num).then(() => alert(msg));
         }
 
-        function notifyTelegramOrder(payload) {
+        function notifyTelegramOrder(payload, docId) {
             try {
                 if (!telegramNotifyUrl) return;
                 let endpoint = telegramNotifyUrl.replace(/\/+$/, '');
@@ -1624,7 +1624,11 @@
                         paymentMethod: payload.paymentMethod,
                         transactionId: payload.transactionId || '',
                         customerName: payload.customerName || '',
-                        whatsapp: payload.customerWhatsApp || ''
+                        whatsapp: payload.customerWhatsApp || '',
+                        // Per-order button key: only to the Worker, never
+                        // shown to the customer or in WhatsApp text.
+                        docId: docId || '',
+                        btnKey: payload._tgToken || ''
                     }),
                     keepalive: true
                 }).catch(() => {});
@@ -1642,6 +1646,11 @@
             try {
                 const trxId = document.getElementById('trxIdInput').value.trim().toUpperCase();
                 const orderId = 'MX-' + Math.floor(100000 + Math.random() * 900000);
+                // Random per-order key for Telegram status buttons.
+                // Stored in the order doc; Firestore rules allow a
+                // status-only update only when this key matches.
+                const tgToken = [...crypto.getRandomValues(new Uint8Array(8))]
+                    .map(b => b.toString(16).padStart(2, '0')).join('');
 
                 const payload = {
                     orderId,
@@ -1654,6 +1663,7 @@
                     paymentMethod: selectedPaymentMethod,
                     transactionId: trxId,
                     status: 'Pending',
+                    _tgToken: tgToken,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     orderTime: new Date().toLocaleString(currentLang === 'BN' ? 'bn-BD' : 'en-US')
                 };
@@ -1675,12 +1685,12 @@
                 const accCodeInput = document.getElementById('accountBackupCodeInput');
                 if (accCodeInput && accCodeInput.value.trim()) payload.accountBackupCode = accCodeInput.value.trim();
 
-                await db.collection('orders').add(payload);
+                const docRef = await db.collection('orders').add(payload);
                 // Telegram notification via secure proxy (bot token stays on the
                 // server, never in this code). Fire-and-forget: a notification
                 // failure must never break checkout. Only non-sensitive order
                 // summary is sent — never password/backup code.
-                notifyTelegramOrder(payload);
+                notifyTelegramOrder(payload, docRef.id);
 
                 let waText = `New Order!\n\nOrder ID: ${orderId}\nGame: ${payload.game}\nPackage: ${payload.packageName}\nPrice: ৳${payload.price}\nPayment: ${payload.paymentMethod}\nTrxID: ${trxId}\nWhatsApp: ${payload.customerWhatsApp || 'N/A'}`;
 
