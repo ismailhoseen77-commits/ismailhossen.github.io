@@ -69,6 +69,64 @@ Customer-এর password/backup code কখনোই Telegram-এ যাবে �
   `TELEGRAM_CHAT_ID`), আর Admin Settings-এ URL ঠিকমতো save হয়েছে কিনা।
 - Notification না গেলেও order ঠিকমতো save হয় — checkout আটকায় না।
 
+## নতুন: Telegram button দিয়ে order status বদলানো
+
+এখন থেকে নতুন order-এর notification-এর নিচে তিনটা button আসবে:
+**✅ Completed / ⏳ Pending / ❌ Cancelled**। Button চাপলেই website-এ
+ওই order-এর status বদলে যাবে, admin panel-এ ঢুকতে হবে না।
+Completed/Cancelled চাপলে customer-এর password/backup code admin
+panel-এর মতোই মুছে যাবে। পুরোনো notification-এ button থাকবে না,
+শুধু নতুন order-এ আসবে।
+
+চালু করতে দুটো কাজ করতে হবে, দুটোই ফোন থেকে করা যাবে:
+
+### কাজ ১: Worker-এর নতুন code বসাও
+
+1. Cloudflare dashboard → **Workers & Pages** → তোমার `mihadx-notify`
+   Worker → **Edit code**।
+2. ওখানে যা আছে সব মুছে ফেলো। তারপর এই repo-র
+   `worker/telegram-notify.js` ফাইলের পুরো লেখাটা copy করে paste করো।
+3. **Deploy** চাপ দাও।
+
+Webhook আলাদা করে setup করতে হবে না — নতুন code প্রথম order
+notification পাঠানোর সময় নিজে নিজেই Telegram-কে জানিয়ে দেবে
+button চাপলে কোথায় খবর পাঠাতে হবে।
+
+### কাজ ২: Firebase service account key Worker-এ secret হিসেবে বসাও
+
+Button চাপলে Worker-কে Firestore-এ status বদলাতে হয়, তার জন্য এই
+key লাগবে।
+
+1. ফোনের ব্রাউজারে Firebase Console খোলো:
+   https://console.firebase.google.com → তোমার `mihadx-pro-bd` project।
+2. **Project settings** (গিয়ার আইকন) → **Service accounts** tab।
+3. **Generate new private key** → **Generate key** চাপ দাও। একটা
+   `.json` ফাইল download হবে।
+4. ওই ফাইলটা খুলে পুরো লেখাটা copy করো।
+5. Cloudflare → তোমার Worker → **Settings** → **Variables and Secrets**
+   → **Add**। নাম দাও `FIREBASE_SERVICE_ACCOUNT`, Type: **Secret**,
+   Value-তে পুরো JSON লেখাটা paste করো।
+6. **Deploy** / **Save** চাপ দাও।
+
+> ⚠️ এই key খুবই শক্তিশালী — এটা থাকলে তোমার পুরো database পড়া ও
+> বদলানো যায়। **কখনো chat-এ, GitHub-এ বা কাউকে পাঠাবে না।** শুধু
+> Cloudflare-এর secret-এ বসবে। ফাঁস হলে Firebase Console-এর
+> Service accounts থেকে পুরোনো key মুছে নতুন key বানিয়ে আবার বসাবে।
+
+### কাজ ৩: Test করো
+
+1. ওয়েবসাইট থেকে নিজে একটা test order করো।
+2. Telegram-এ notification আসবে, নিচে তিনটা button থাকবে।
+3. **✅ Completed** button চাপ দাও — Telegram-এ "Completed করা
+   হয়েছে" দেখাবে, আর message-এর Status লাইনে ✅ Completed হয়ে যাবে।
+4. Admin panel খুলে দেখো ওই order Completed দেখাচ্ছে কিনা।
+5. Test order-টা দরকার না হলে পরে admin থেকে ঠিক করে নিও।
+
+Button চাপলে যদি "Setup বাকি আছে" লেখা আসে, বুঝবে কাজ ২-এর secret
+ঠিকমতো বসেনি — নামটা হুবহু `FIREBASE_SERVICE_ACCOUNT` কিনা আর পুরো
+JSON paste হয়েছে কিনা দেখো। Secret না বসানো পর্যন্ত notification
+আগের মতোই আসবে, শুধু button কাজ করবে না।
+
 ## মনে রেখো
 
 - Token আবার কখনো ফাঁস হলে @BotFather থেকে Revoke করে নতুন token
